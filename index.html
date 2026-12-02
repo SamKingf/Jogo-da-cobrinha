@@ -7,237 +7,20 @@
     <title>JOGO DA COBRINHA - PREMIUM EDITION</title>
     
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            background-color: #0c111d; 
-            color: #f8fafc; 
-            font-family: 'Lato', sans-serif; 
-            overflow: hidden; 
-            height: 100vh; 
-            width: 100vw; 
-            transition: background-color 0.3s;
-            overscroll-behavior: none; 
-            display: flex;
-            flex-direction: column;
-        }
-
-        .update-marquee {
-            position: fixed; top: 0; left: 0; width: 100vw; background: rgba(16, 185, 129, 0.15);
-            color: #10b981; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700;
-            letter-spacing: 2px; text-transform: uppercase; padding: 8px 0; overflow: hidden;
-            z-index: 20000; pointer-events: none; backdrop-filter: blur(5px); border-bottom: 1px solid rgba(16, 185, 129, 0.3);
-        }
-        .update-marquee span { display: inline-block; white-space: nowrap; animation: marqueeText 16s linear infinite; }
-        @keyframes marqueeText { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
-
-        #deviceScreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #0c111d; display: flex; justify-content: center; align-items: center; z-index: 10020; transition: opacity 0.5s ease; }
-        
-        #mobileControls { display: none; position: fixed; bottom: 25px; right: 25px; z-index: 10000; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; }
-        .mob-row { display: flex; gap: 15px; }
-        .mob-btn { width: 55px; height: 55px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 2px solid rgba(16, 185, 129, 0.4); color: #10b981; font-size: 20px; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; transition: all 0.1s ease; outline: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-        .mob-btn:active { background: rgba(16, 185, 129, 0.5); transform: scale(0.9); }
-
-        #startScreen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #0c111d; display: flex; justify-content: center; align-items: center; z-index: 10010; transition: opacity 0.5s ease; overflow-y: auto; }
-        .menu-wrapper { display: flex; gap: 20px; width: 95%; max-width: 1100px; justify-content: center; align-items: stretch; max-height: 95vh; }
-        
-        .start-container { flex: 2; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 24px; padding: 40px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative; z-index: 2; }
-        .start-container h2 { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 700; color: #10b981; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
-        .start-subtitle { font-size: 14px; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; }
-        
-        /* IMAGEM DO MENU ATUALIZADA (SEM BORDAS, SEM CORTES, PREENCHIMENTO TOTAL) */
-        .start-img { width: 95%; height: 300px; object-fit: fill; border-radius: 16px; border: 2px solid rgba(16, 185, 129, 0.3); margin-bottom: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); }
-
-        .selectors-group { display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; margin: 0 auto 25px auto; }
-        
-        .name-input-container { display: flex; align-items: center; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; padding: 10px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s; }
-        .name-input-container:focus-within { border-color: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
-        .name-input-container i { color: #10b981; margin-right: 10px; font-size: 16px; }
-        .name-input-container input { background: transparent; border: none; color: #fff; font-family: 'Poppins', sans-serif; font-size: 14px; outline: none; width: 140px; font-weight: 600; }
-        .name-input-container input::placeholder { color: rgba(255,255,255,0.4); font-weight: 400; }
-
-        .color-selector-container { display: flex; align-items: center; justify-content: center; gap: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px 20px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .color-selector-label { font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #cbd5e1; letter-spacing: 0.5px; }
-        #snakeColorPicker, #p2SnakeColorPicker { border: none; background: none; cursor: pointer; width: 40px; height: 26px; border-radius: 6px; outline: none; padding: 0; transition: transform 0.2s; }
-        #snakeColorPicker:hover, #p2SnakeColorPicker:hover { transform: scale(1.1); }
-
-        .music-card-btn { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 50px; padding: 10px 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; pointer-events: auto; user-select: none; -webkit-user-select: none; }
-        .music-card-btn i { font-size: 16px; color: #10b981; }
-
-        .mode-selection { display: flex; flex-direction: column; gap: 15px; max-width: 380px; margin: 0 auto 20px auto; }
-        .start-btn { color: white; border: none; padding: 14px 30px; font-size: 16px; font-weight: 700; letter-spacing: 1px; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; font-family: 'Poppins', sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; position: relative; }
-        .normal-btn { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4); }
-        .normal-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(16, 185, 129, 0.6); background: linear-gradient(135deg, #34d399, #059669); }
-        .infinite-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4); }
-        .infinite-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(59, 130, 246, 0.6); background: linear-gradient(135deg, #60a5fa, #1d4ed8); }
-        .multiplayer-btn { background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 10px 20px -5px rgba(168, 85, 247, 0.4); }
-        .multiplayer-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(168, 85, 247, 0.6); background: linear-gradient(135deg, #c084fc, #7e22ce); }
-        .btn-desc { font-size: 11px; font-weight: 400; opacity: 0.85; text-transform: none; letter-spacing: 0; }
-
-        .btn-tooltip { visibility: hidden; opacity: 0; position: absolute; top: 50%; left: 100%; transform: translateY(-50%); margin-left: 10px; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(10px); color: #cbd5e1; text-align: left; padding: 15px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); width: 290px; font-size: 12px; font-weight: 400; line-height: 1.5; z-index: 99999; transition: all 0.3s ease; box-shadow: 0 15px 35px rgba(0,0,0,0.6); pointer-events: none; text-transform: none; letter-spacing: normal; font-family: 'Lato', sans-serif; }
-        .btn-tooltip::after { content: ''; position: absolute; top: 50%; right: 100%; margin-top: -8px; border-width: 8px; border-style: solid; border-color: transparent rgba(15, 23, 42, 0.98) transparent transparent; }
-        .start-btn:hover .btn-tooltip { visibility: visible; opacity: 1; margin-left: 20px; }
-        @media (max-width: 900px) { .btn-tooltip { display: none; } }
-        .btn-tooltip ul { list-style: none; padding: 0; margin: 0; }
-        .btn-tooltip li { margin-bottom: 8px; display: flex; align-items: flex-start; gap: 8px; }
-        .btn-tooltip li:last-child { margin-bottom: 0; }
-        .btn-tooltip strong { color: #fff; }
-
-        .instructions-text { margin-top: 10px; font-size: 13px; color: #64748b; }
-        .game-version { position: absolute; bottom: 20px; left: 20px; font-size: 12px; color: rgba(148, 163, 184, 0.6); font-family: 'Poppins', sans-serif; letter-spacing: 1px; z-index: 10012; pointer-events: none; }
-
-        .leaderboard-container { flex: 1; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 24px; padding: 30px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; min-width: 320px; position: relative; z-index: 1; }
-        .leaderboard-container h2 { font-family: 'Poppins', sans-serif; font-size: 24px; color: #f59e0b; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
-        .leaderboard-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }
-        .leaderboard-list li { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); margin-bottom: 8px; padding: 12px 15px; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 14px; color: #fff; }
-        .lb-rank { font-weight: 700; width: 30px; text-align: left; font-size: 16px; }
-        .lb-name { flex-grow: 1; text-align: left; padding-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
-        .lb-score { font-weight: 700; color: #10b981; }
-        .leaderboard-list::-webkit-scrollbar { width: 6px; }
-        .leaderboard-list::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
-        .leaderboard-list::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 10px; }
-
-        .hud-overlay { position: relative; width: 100%; pointer-events: none; padding: 20px 30px; display: none; flex-direction: column; z-index: 10; background: rgba(15, 23, 42, 0.4); border-bottom: 1px solid rgba(16, 185, 129, 0.2); }
-        .hud-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .hud-title-container { text-align: center; position: absolute; left: 50%; transform: translateX(-50%); }
-        h1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 3px; text-transform: uppercase; color: #fff; text-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: all 0.3s ease; }
-        .hud-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
-        .hud-card i { font-size: 20px; color: #10b981; }
-        .hud-label { font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 600; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
-        .hud-value { font-size: 20px; font-weight: 700; }
-
-        #arenaContainer { flex-grow: 1; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; position: relative; }
-        canvas { display: block; background: #050911; transition: filter 0.5s; border: 3px solid rgba(16, 185, 129, 0.4); border-radius: 16px; box-shadow: 0 0 25px rgba(16, 185, 129, 0.25); max-width: 100%; max-height: 100%; }
-
-        .status-alert { position: absolute; left: 50%; transform: translateX(-50%); padding: 8px 24px; border-radius: 50px; display: none; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif; font-weight: 700; z-index: 20; }
-        #magicAlert { top: 90px; background: linear-gradient(135deg, rgba(219, 39, 119, 0.9), rgba(131, 24, 67, 0.9)); box-shadow: 0 0 15px rgba(219, 39, 119, 0.4); }
-        #poisonAlert { top: 140px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(6, 95, 70, 0.9)); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
-        #luckyAlert { top: 190px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(180, 83, 9, 0.9)); box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
-        
-        #passiveAlert { top: 90px; background: linear-gradient(135deg, #7c3aed, #4c1d95); box-shadow: 0 0 15px rgba(124, 58, 237, 0.5); }
-
-        @media (max-width: 900px) {
-            .menu-wrapper { flex-direction: column; align-items: center; overflow-y: auto; padding: 20px 0; }
-            .leaderboard-container { width: 100%; max-width: 650px; min-height: 300px; }
-            .start-container { max-height: none; overflow-y: visible; }
-        }
-
-        @media (max-width: 768px) {
-            .hud-overlay { padding: 10px; }
-            h1 { font-size: 14px; letter-spacing: 1px; }
-            .hud-card { padding: 6px 10px; gap: 6px; border-radius: 8px; }
-            .hud-card i { font-size: 14px; }
-            .hud-label { font-size: 8px; }
-            .hud-value { font-size: 13px; }
-            #musicStatus { font-size: 10px !important; }
-            #magicAlert { top: 75px; } #poisonAlert { top: 115px; } #luckyAlert { top: 155px; } #passiveAlert { top: 75px; }
-            #arenaContainer { padding-left: 5px; padding-right: 5px; padding-bottom: 160px; }
-            #mobileControls { right: 50% !important; transform: translateX(50%); bottom: 30px; }
-            #patchNotesBtn { top: 50px; left: 10px; padding: 8px 15px; font-size: 11px; }
-        }
-
-        #scaryOverlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 10000; object-fit: contain; }
-        #startMsg { position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); animation: breathe 2s infinite alternate; text-align: center; }
-        @keyframes breathe { from { opacity: 0.2; } to { opacity: 0.8; } }
-        
-        .poisoned-canvas { filter: sepia(0.8) hue-rotate(90deg) contrast(1.2); }
-
-        #gameOverModal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(16px); border: 2px solid #ef4444; border-radius: 16px; padding: 40px; text-align: center; z-index: 10005; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(239, 68, 68, 0.2); width: 90%; max-width: 450px; }
-        #gameOverModal h2 { font-family: 'Poppins', sans-serif; font-size: 32px; color: #ef4444; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase; }
-        #gameOverModal p { font-size: 18px; margin-bottom: 12px; color: #cbd5e1; }
-        #gameOverModal span { font-weight: 700; color: #fff; }
-        .gameover-btn-container { display: flex; gap: 15px; margin-top: 25px; justify-content: center; }
-        .gov-btn { color: #fff; border: none; padding: 12px 20px; font-size: 14px; font-weight: 700; font-family: 'Poppins', sans-serif; border-radius: 8px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-transform: uppercase; letter-spacing: 1px; flex: 1; }
-        #restartBtn { background: linear-gradient(135deg, #10b981, #059669); }
-        #restartBtn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
-        #menuBtn { background: linear-gradient(135deg, #475569, #334155); }
-        #menuBtn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(71, 85, 105, 0.4); }
-
-        #victoryModal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(20px); border: 2px solid #eab308; border-radius: 20px; padding: 25px 35px; text-align: center; z-index: 10006; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(234, 179, 8, 0.3); width: 90%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
-        #victoryModal h2 { font-family: 'Poppins', sans-serif; font-size: 26px; color: #eab308; margin-bottom: 5px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 15px rgba(234, 179, 8, 0.4); }
-        #victoryModal p { font-size: 15px; margin-bottom: 15px; color: #cbd5e1; }
-        #victoryModal span { font-weight: 700; color: #fff; }
-        .image-container { width: 100%; max-width: 320px; margin: 0 auto 20px auto; border-radius: 12px; border: 2px solid rgba(234, 179, 8, 0.3); overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); background-color: #0c111d; }
-        .image-container img { width: 100%; height: auto; display: block; }
-        .victory-btn-container { display: flex; gap: 15px; justify-content: center; }
-        .vic-btn { border: none; padding: 12px 25px; font-size: 14px; font-weight: 700; font-family: 'Poppins', sans-serif; border-radius: 8px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-transform: uppercase; letter-spacing: 1px; flex: 1; }
-        #victoryRestartBtn { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0c111d; }
-        #victoryRestartBtn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(234, 179, 8, 0.5); }
-        #victoryMenuBtn { background: linear-gradient(135deg, #475569, #334155); color: #fff; }
-        #victoryMenuBtn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(71, 85, 105, 0.4); }
-
-        /* ========================================== */
-        /* ESTILOS DO PATCH NOTES                     */
-        /* ========================================== */
-        #patchNotesBtn { 
-            background: rgba(255, 255, 255, 0.05); 
-            backdrop-filter: blur(12px); 
-            -webkit-backdrop-filter: blur(12px); 
-            border: 1px solid rgba(16, 185, 129, 0.3); 
-            color: #10b981; 
-            padding: 10px 20px; 
-            font-family: 'Poppins', sans-serif; 
-            font-weight: 600; 
-            font-size: 13px; 
-            border-radius: 50px; 
-            cursor: pointer; 
-            transition: all 0.3s ease; 
-            display: flex; 
-            align-items: center; 
-            gap: 8px; 
-            position: absolute; 
-            top: 45px;          
-            left: 20px;         
-            z-index: 10002; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
-        }
-        #patchNotesBtn:hover { background: #10b981; color: #0c111d; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); border-color: #10b981; }
-        #patchNotesBtn.active { background: #ef4444; color: #fff; border-color: #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
-        
-        .patch-notes-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 17, 29, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 10001; justify-content: center; align-items: center; animation: fadeInPatch 0.2s ease-out; }
-        .patch-notes-content { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 24px; padding: 35px; max-width: 500px; width: 90%; max-height: 75vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); text-align: left; }
-        .patch-notes-content h2 { font-family: 'Poppins', sans-serif; color: #f8fafc; font-size: 22px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
-        .patch-version { margin-bottom: 20px; background: rgba(255, 255, 255, 0.02); padding: 15px; border-radius: 14px; border-left: 4px solid #10b981; }
-        .patch-version.future { border-left-color: #64748b; opacity: 0.7; }
-        .patch-version h3 { font-family: 'Poppins', sans-serif; font-size: 15px; color: #f8fafc; margin-bottom: 10px; }
-        .patch-version ul { list-style-type: none; padding-left: 0; }
-        .patch-version li { color: #94a3b8; font-size: 13px; line-height: 1.6; margin-bottom: 8px; position: relative; padding-left: 15px; }
-        .patch-version li::before { content: "•"; color: #10b981; position: absolute; left: 0; font-weight: bold; }
-        .patch-version.future li::before { color: #64748b; }
-        .patch-footer { text-align: center; color: #64748b; font-size: 12px; margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 15px; }
-        .patch-notes-content::-webkit-scrollbar { width: 6px; }
-        .patch-notes-content::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 10px; }
-        .patch-notes-content::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.4); border-radius: 10px; }
-        @keyframes fadeInPatch { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
-    </style>
+    
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="update-marquee">
-        <span>🚀 Nova Atualização 1.7: Placar Global, Modo Arena, 8 Novas Passivas, Cores para o Player 2 e várias melhorias! Consulte o Patch Notes! 🚀</span>
-    </div>
-
-    <div id="deviceScreen">
-        <div class="start-container">
-            <h2>Dispositivo</h2>
-            <div class="start-subtitle">Como você vai jogar?</div>
-            
-            <div class="mode-selection">
-                <button class="start-btn normal-btn" onclick="selectDevice('desktop')">
-                    <i class="fa-solid fa-desktop"></i> Computador
-                </button>
-                
-                <button class="start-btn infinite-btn" onclick="selectDevice('mobile')">
-                    <i class="fa-solid fa-mobile-screen"></i> Celular
-                </button>
-            </div>
-        </div>
+        <span>🚀 Nova Atualização 2.1: Efeitos Sonoros, cura visível no Boss, colisão aprimorada e mais! 🚀</span>
     </div>
 
     <div id="mobileControls">
@@ -250,1276 +33,175 @@
     </div>
 
     <div id="startScreen">
-        <button id="patchNotesBtn"><i class="fa-solid fa-scroll"></i> Patch Notes</button>
+        
+        <nav class="top-nav">
+            <div class="nav-left">
+                <button id="patchNotesBtn" class="nav-btn outline-green"><i class="fa-solid fa-scroll"></i> Patch Notes</button>
+                <button id="inventoryBtn" class="nav-btn outline-blue"><i class="fa-solid fa-box-open"></i> Inventário</button>
+            </div>
+            <div class="nav-right">
+                <button id="loginTopBtn" class="nav-btn outline-blue"><i class="fa-solid fa-user"></i> Login</button>
+                
+                <button id="titlesBtn" class="nav-btn outline-purple"><i class="fa-solid fa-medal"></i> Títulos</button>
+
+                <button id="storeBtn" class="nav-btn outline-gold"><i class="fa-solid fa-store"></i> Loja (Gacha)</button>
+            </div>
+        </nav>
 
         <div class="menu-wrapper">
+            
             <div class="start-container">
-                <h2>Jogo da Cobrinha</h2>
-                <div class="start-subtitle">Premium Edition</div>
+                <div class="title-header">
+                    <h2>JOGO DA COBRINHA</h2>
+                    <div class="start-subtitle">PREMIUM EDITION</div>
+                </div>
                 
-                <img class="start-img" src="https://i.pinimg.com/736x/ad/1d/00/ad1d008861fdb944c9275b2efedb5356.jpg" alt="Capa do Jogo">
+                <div class="banner-wrapper">
+                    <img class="start-img" src="https://i.pinimg.com/736x/ad/1d/00/ad1d008861fdb944c9275b2efedb5356.jpg" alt="Capa do Jogo" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27700%27%20height=%27300%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%230f172a%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23022c22%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%27700%27%20height=%27300%27%20fill=%27url(%23g)%27/%3E%3Ctext%20x=%27350%27%20y=%27135%27%20font-size=%2785%27%20text-anchor=%27middle%27%3E🐍%3C/text%3E%3Ctext%20x=%27350%27%20y=%27200%27%20font-size=%2726%27%20font-family=%27Arial%27%20fill=%27%2310b981%27%20font-weight=%27bold%27%20text-anchor=%27middle%27%20letter-spacing=%274%27%3EJOGO%20DA%20COBRINHA%3C/text%3E%3C/svg%3E'">                </div>
                 
-                <div class="selectors-group">
-                    <div class="name-input-container">
-                        <i class="fa-solid fa-user"></i>
-                        <input type="text" id="playerNameInput" placeholder="Seu Nome..." maxlength="15">
+                <div class="info-pills-row">
+                    <div class="info-pill">
+                        <i class="fa-solid fa-user pill-icon" style="color: #10b981;"></i>
+                        <div class="pill-text">
+                            <input type="text" id="playerNameInput" placeholder="Seu Nome" maxlength="15">
+                            <span class="pill-sub" style="color: #10b981;">Jogador Premium</span>
+                        </div>
                     </div>
-
-                    <div class="color-selector-container" id="p1ColorContainer">
-                        <span class="color-selector-label" style="color: #10b981; margin-right: -5px;">P1:</span>
-                        <input type="color" id="snakeColorPicker" value="#10b981">
-                    </div>
-
-                    <div class="color-selector-container" id="p2ColorContainer">
-                        <span class="color-selector-label" style="color: #3b82f6; margin-right: -5px;">P2:</span>
-                        <input type="color" id="p2SnakeColorPicker" value="#3b82f6">
-                    </div>
-
-                    <div class="music-card-btn" id="musicToggleBtn">
-                        <i class="fa-solid fa-volume-high" id="musicIcon" style="color: #10b981;"></i>
-                        <div>
-                            <div class="hud-label" style="font-size: 8px;">Música</div>
-                            <div id="musicStatus" style="font-size: 12px; font-weight:700; color: #fff;">LIGADA</div>
+                    <div class="info-pill" id="musicToggleBtn" style="cursor: pointer;">
+                        <i class="fa-solid fa-music pill-icon" id="musicIcon" style="color: #10b981;"></i>
+                        <div class="pill-text">
+                            <!-- ADICIONADO id="musicTitle" PARA O JS -->
+                            <span class="pill-title" id="musicTitle">Música</span>
+                            <span id="musicStatus" class="pill-sub" style="color: #10b981;">LIGADA</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="mode-selection">
-                    <button class="start-btn normal-btn" onclick="iniciarJogoCompleto('normal')">
-                        <i class="fa-solid fa-trophy"></i> Modo Normal <span class="btn-desc">(Alvo: 1000 pts)</span>
-                        <div class="btn-tooltip">
-                            <ul>
-                                <li>🍎 <strong>Maçã Clássica:</strong> O feijão com arroz. Te alimenta e te faz crescer.</li>
-                                <li>🍏 <strong>Maçã Podre:</strong> Coragem? Pode ser o seu dia de sorte, ou o início do pesadelo...</li>
-                                <li>🍄 <strong>Cogumelo:</strong> Um gostinho de poder divino. Altera a sua realidade por alguns segundos.</li>
-                            </ul>
-                        </div>
-                    </button>
-                    
-                    <button class="start-btn infinite-btn" onclick="iniciarJogoCompleto('infinite')">
-                        <i class="fa-solid fa-infinity"></i> Modo Infinito <span class="btn-desc">(Sem Limites)</span>
-                        <div class="btn-tooltip">
-                            <ul>
-                                <li>❌ <strong>Itens Especiais:</strong> A natureza aqui é morta. Cogumelos e maçãs podres não nascem.</li>
-                                <li>⚡ <strong>O Imprevisível:</strong> O universo dita as regras. 8 passivas aleatórias (incluindo Armadilhas, Caos e Febre) vão te ajudar ou te destruir ao longo do tempo.</li>
-                            </ul>
-                        </div>
-                    </button>
-
-                    <button id="multiplayerBtn" class="start-btn multiplayer-btn" onclick="iniciarJogoCompleto('multiplayer')">
-                        <i class="fa-solid fa-users"></i> Multiplayer Local <span class="btn-desc">(Alvo: 500 pts)</span>
-                        <div class="btn-tooltip">
-                            <ul>
-                                <li>🎮 <strong>P1:</strong> Joga usando W A S D.</li>
-                                <li>🎮 <strong>P2:</strong> Joga usando I J K L.</li>
-                                <li>🏁 <strong>Objetivo:</strong> Corrida de pontos! O primeiro a alcançar 500 pontos vence.</li>
-                                <li>🧱 <strong>Paredes de Aço:</strong> Bater na parede não te mata, mas você fica preso.</li>
-                            </ul>
-                        </div>
-                    </button>
-
-                    <button id="arenaBtn" class="start-btn" style="background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.4);" onclick="iniciarJogoCompleto('arena')">
-                        <i class="fa-solid fa-khanda"></i> Modo Arena <span class="btn-desc">(Sobrevivência)</span>
-                        <div class="btn-tooltip">
-                            <ul>
-                                <li>⚔️ <strong>Combate Mortal:</strong> Faça a cabeça do oponente bater no seu corpo.</li>
-                                <li>🐍 <strong>Crescimento 3D:</strong> Maçãs aumentam o tamanho e a <strong>espessura</strong>!</li>
-                                <li>🧱 <strong>Paredes Seguras:</strong> Desliza pelas bordas, elas não machucam.</li>
-                                <li>🚫 <strong>Sem Magia:</strong> O último a sobreviver vence!</li>
-                            </ul>
-                        </div>
-                    </button>
-                </div>
-                <div class="instructions-text">
-                    Controles: Use as setas, WASD ou botões na tela para guiar a cobra.
+                <div class="modes-wrapper">
+                    <div class="modes-grid-3">
+                        <button class="game-btn border-green" onclick="iniciarJogoCompleto('normal')">
+                            <i class="fa-solid fa-trophy btn-icon"></i>
+                            <div class="btn-text-group">
+                                <div class="btn-main-text">MODO NORMAL</div>
+                                <div class="btn-sub-text">Alvo: 1000 pts</div>
+                            </div>
+                        </button>
+                        <button id="bossBtn" class="game-btn border-orange" onclick="iniciarJogoCompleto('boss')">
+                            <i class="fa-solid fa-dragon btn-icon"></i>
+                            <div class="btn-text-group">
+                                <div class="btn-main-text">MODO BOSS</div>
+                                <div class="btn-sub-text">10 Waves</div>
+                            </div>
+                        </button>
+                        <button class="game-btn border-blue" onclick="iniciarJogoCompleto('infinite')">
+                            <i class="fa-solid fa-infinity btn-icon"></i>
+                            <div class="btn-text-group">
+                                <div class="btn-main-text">MODO INFINITO</div>
+                                <div class="btn-sub-text">Sem Limites</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="modes-grid-2">
+                        <button id="multiplayerBtn" class="game-btn border-purple" onclick="iniciarJogoCompleto('multiplayer')">
+                            <i class="fa-solid fa-users btn-icon"></i>
+                            <div class="btn-text-group">
+                                <div class="btn-main-text">MULTIPLAYER LOCAL</div>
+                                <div class="btn-sub-text">Alvo: 500 pts</div>
+                            </div>
+                        </button>
+                        <button id="arenaBtn" class="game-btn border-red" onclick="iniciarJogoCompleto('arena')">
+                            <i class="fa-solid fa-khanda btn-icon"></i>
+                            <div class="btn-text-group">
+                                <div class="btn-main-text">MODO ARENA</div>
+                                <div class="btn-sub-text">Sobrevivência</div>
+                            </div>
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <div class="leaderboard-container">
-                <h2><i class="fa-solid fa-globe"></i> Top 10 Global</h2>
-                <ul id="leaderboardList" class="leaderboard-list">
-                    <li style="justify-content: center; color: #94a3b8;">Carregando Placar...</li>
-                </ul>
+                <h2><i class="fa-solid fa-globe"></i> TOP 10 GLOBAL</h2>
+                <div class="leaderboard-tabs">
+                    <button id="btnLbDesktop" class="lb-tab-btn active" onclick="changeLeaderboardView('desktop')"><i class="fa-solid fa-desktop"></i> PC</button>
+                    <button id="btnLbMobile" class="lb-tab-btn" onclick="changeLeaderboardView('mobile')"><i class="fa-solid fa-mobile-screen"></i> Celular</button>
+                </div>
+                <ul id="leaderboardList" class="leaderboard-list"></ul>
             </div>
         </div>
-        <div class="game-version">Versão 1.7</div>
-
-        <div id="patchNotesModal" class="patch-notes-modal">
-            <div class="patch-notes-content">
-                <h2><i class="fa-solid fa-bullhorn" style="color: #10b981;"></i> Notas de Atualização</h2>
-                
-                <div class="patch-version">
-                    <h3>Versão 1.7 — Arena, Placar e Caos</h3>
-                    <ul>
-                        <li><strong>🏆 Placar Global Adicionado:</strong> Compita com jogadores de todo o mundo! Registre sua pontuação máxima no Modo Infinito e chegue ao Top 10.</li>
-                        <li><strong>⚔️ Novo Modo Arena (Slither):</strong> Modo de sobrevivência multiplayer onde você derrota o oponente fechando-o com o seu corpo. Comer maçãs aumenta sua espessura!</li>
-                        <li><strong>🌀 8 Novas Passivas (Infinito):</strong> Armadilha (com 50% de chance de falhar), Febre, Maldição, Jackpot, Rei das Cobras, Caos, Hemorragia e Confusão. Intervalo reduzido para 40s.</li>
-                        <li><strong>⚖️ Melhorias Gerais:</strong> Alvo do Normal subiu para 1000 pontos. Player 2 agora pode escolher a própria cor. Botão de "Sair para o Menu" adicionado em todos os modos.</li>
-                    </ul>
-                </div>
-
-                <div class="patch-version future">
-                    <h3>Em Desenvolvimento 🚧</h3>
-                    <ul>
-                        <li><strong>Modo Boss (Progressivo):</strong> Sistema de 10 ondas com inimigos menores, itens de armas coletáveis e batalhas épicas contra chefes.</li>
-                    </ul>
-                </div>
-
-                <p class="patch-footer">Clique no botão "Fechar Notes" acima para voltar ao menu.</p>
+        
+        <div class="bottom-footer">
+            <div class="footer-version">Versão 2.1</div>
+            <div class="footer-controls"><i class="fa-solid fa-lightbulb" style="color:#facc15;"></i> Controles: Use as setas, WASD ou botões na tela para guiar a cobra.</div>
+            <div class="footer-links">
+                <span onclick="document.getElementById('aboutModal').style.display='flex'">Sobre o Jogo</span>
+                <span onclick="document.getElementById('privacyModal').style.display='flex'">Política de Privacidade</span>
             </div>
         </div>
+
+        <div id="aboutModal" class="patch-notes-modal"><div class="patch-notes-content" style="max-width: 450px;"><h2 style="color: #10b981; margin-bottom: 15px;"><i class="fa-solid fa-circle-info"></i> Sobre o Jogo</h2><div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: left;"><p style="color: #e2e8f0; font-size: 15px; font-weight: bold; margin-bottom: 10px;">Cobrinha Premium 2.1</p><p style="color: #94a3b8; font-size: 14px; line-height: 1.6;">O jogo clássico reimaginado com mecânicas avançadas. Sobreviva no modo Infinito, derrote chefões temíveis no modo Boss, ou enfrente seus amigos na Arena Local. Colete moedas e desbloqueie skins exclusivas na loja Gacha!</p></div><button class="gov-btn" style="background: #475569; width: 100%; margin-top: 20px;" onclick="document.getElementById('aboutModal').style.display='none'">Fechar</button></div></div>
+        <div id="privacyModal" class="patch-notes-modal"><div class="patch-notes-content" style="max-width: 450px;"><h2 style="color: #3b82f6; margin-bottom: 15px;"><i class="fa-solid fa-shield-halved"></i> Privacidade</h2><div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: left;"><ul style="color: #94a3b8; font-size: 14px; line-height: 1.8; padding-left: 15px;"><li>Seu nome e pontuação máxima são registrados publicamente no nosso Placar Global.</li><li>Utilizamos salvamento seguro em Nuvem para proteger suas Skins, Títulos e Coins.</li><li>Nenhum dado pessoal sensível é coletado pelo jogo.</li></ul></div><button class="gov-btn" style="background: #475569; width: 100%; margin-top: 20px;" onclick="document.getElementById('privacyModal').style.display='none'">Aceitar e Fechar</button></div></div>
+        <div id="patchNotesModal" class="patch-notes-modal"><div class="patch-notes-content" style="max-width: 500px;"><h2 style="color: #facc15; margin-bottom: 15px;"><i class="fa-solid fa-bullhorn"></i> Novidades da Atualização</h2><div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: left;"><ul style="color: #94a3b8; font-size: 14px; line-height: 1.8; padding-left: 15px;"><li><strong style="color: #fff;">Efeitos Sonoros:</strong> Maçã, tiro, Ultimate, dano, vitória e derrota agora têm som! Sem arquivos externos.</li><li><strong style="color: #fff;">Modo Boss:</strong> Comida agora é um coração (cura) com aviso visual de +1 Vida.</li><li><strong style="color: #fff;">Estabilidade:</strong> Colisão anti-tunelamento, música com troca automática se falhar, skins e código limpos.</li><li><strong style="color: #fff;">Modo Boss:</strong> Enfrente hordas de inimigos, atire de volta e use o Ultimate!</li><li><strong style="color: #fff;">Conta na Nuvem:</strong> Seu progresso agora está a salvo e não será perdido.</li><li><strong style="color: #fff;">Skins Raras:</strong> Gacha Store totalmente redesenhada com novas cores e visuais.</li><li><strong style="color: #fff;">Títulos:</strong> Complete missões para ganhar multiplicadores de moedas e atributos!</li></ul></div><button class="gov-btn" style="background: #475569; width: 100%; margin-top: 20px;" onclick="document.getElementById('patchNotesModal').style.display='none'">Fechar Notas</button></div></div>
+        <div id="equipModal" class="patch-notes-modal" style="z-index: 10005;"><div class="patch-notes-content" style="max-width: 350px; text-align: center;"><h2 style="justify-content: center;"><i class="fa-solid fa-shirt"></i> Equipar</h2><div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;"><button class="gov-btn" style="background: #10b981; flex: 1;" onclick="confirmEquip('1')">Player 1</button><button class="gov-btn" style="background: #3b82f6; flex: 1;" onclick="confirmEquip('2')">Player 2</button></div><button class="gov-btn" style="background: #475569; margin-top: 15px; width: 100%;" onclick="closeEquipModal()">Cancelar</button></div></div>
+        <div id="inventoryModal" class="patch-notes-modal"><div class="patch-notes-content" id="inventoryModalContent"><h2><i class="fa-solid fa-box-open" style="color: #3b82f6;"></i> Inventário</h2><div class="skins-grid" id="inventoryGrid"></div><button class="gov-btn" id="closeInventoryBtn" style="background: #475569; width: 100%; margin-top: 20px;">Sair do Inventário</button></div></div>
+        
+        <div id="titlesModal" class="patch-notes-modal"><div class="patch-notes-content" id="titlesModalContent" style="max-width: 450px;"><h2 style="margin-bottom: 20px;"><i class="fa-solid fa-medal" style="color: #a855f7;"></i> Seus Títulos</h2><div id="titlesGrid" style="display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; padding-right: 5px;"></div><button class="gov-btn" id="closeTitlesBtn" style="background: #475569; width: 100%; margin-top: 20px;">Sair</button></div></div>
+        <div id="storeModal" class="patch-notes-modal"><div class="patch-notes-content" id="storeModalContent" style="max-width: 550px; border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 10px 40px rgba(245, 158, 11, 0.15);"><div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px;"><h2 style="margin: 0; font-size: 24px;"><i class="fa-solid fa-store" style="color: #f59e0b;"></i> Loja Premium</h2><div class="coins-display-new"><i class="fa-solid fa-coins" style="color: #facc15;"></i> <span id="coinCount">0</span> COINS</div></div><div style="background: rgba(0,0,0,0.4); padding: 25px 20px; border-radius: 16px; border: 1px solid rgba(56, 189, 248, 0.2); box-shadow: inset 0 0 20px rgba(0,0,0,0.5); margin-bottom: 20px;"><h3 style="text-align: center; color: #38bdf8; font-size: 16px; margin-top: 0; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);"><i class="fa-solid fa-gem"></i> Roleta de Skins</h3><div class="gacha-window" style="margin-top: 0;"><div class="selector-line"></div><div class="gacha-track" id="gachaTrack"></div></div><button class="gacha-roll-btn" id="rollBtn" onclick="rollGacha()"><i class="fa-solid fa-dice"></i> Girar Roleta (500 Coins)</button></div><div class="promo-code-container" style="display: flex; gap: 10px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 20px;"><input type="text" id="promoInput" class="promo-input" placeholder="Código Promocional..." style="flex: 1; margin: 0; width: 100%;"><button class="promo-btn" onclick="redeemPromoCode()" style="margin: 0;"><i class="fa-solid fa-gift"></i> Resgatar</button></div><button class="gov-btn" id="closeStoreBtn" style="background: #475569; width: 100%;"><i class="fa-solid fa-door-open"></i> Sair da Loja</button></div></div>
+        <div id="authModal" class="patch-notes-modal" style="z-index: 20005;"><div class="patch-notes-content" style="max-width: 350px; text-align: center;"><h2 style="justify-content: center;"><i class="fa-solid fa-cloud"></i> Nuvem</h2><div style="display: flex; gap: 10px; justify-content: center; margin-bottom:15px;"><button class="lb-tab-btn active" id="tabLogin" onclick="setAuthMode('login')">Entrar</button><button class="lb-tab-btn" id="tabRegister" onclick="setAuthMode('register')">Criar Conta</button></div><input type="text" id="authUsername" class="promo-input" placeholder="Usuário" style="width: 100%; margin-bottom: 10px;"><input type="password" id="authPassword" class="promo-input" placeholder="Senha" style="width: 100%; margin-bottom: 10px;"><p id="authError" style="color: #ef4444; font-size: 12px; font-weight: bold; min-height: 15px;"></p><button class="gacha-roll-btn" id="authSubmitBtn" style="padding: 10px; margin-bottom:10px; margin-top: 5px;" onclick="processAuth()">Entrar</button><button class="gov-btn" style="background: #475569; width: 100%; margin-top: 5px;" onclick="closeAuthModal()">Cancelar</button></div></div>
     </div>
-
-    <img id="scaryOverlay" src="https://i.pinimg.com/474x/a6/42/16/a64216c7d91bf764f897c7500ee7ae98.jpg" alt="Susto">
 
     <div id="gameOverModal">
-        <h2>Fim de Jogo!</h2>
-        <p>Pontuação Final: <span id="finalScore">0</span></p>
-        <p>Tempo Sobrevivido: <span id="finalTime">00:00</span></p>
+        <h2 style="color: #ef4444;"><i class="fa-solid fa-skull-crossbones"></i> GAME OVER</h2>
+        <div class="stats-box">
+            <p>Pontuação: <span id="finalScore" style="color: #10b981; font-size: 24px;">0</span></p>
+            <p>Duração: <span id="finalTime" style="color: #38bdf8;">00:00</span></p>
+            <p style="color: #f59e0b; margin-top: 10px; font-size: 16px;">Recompensa: +<span id="earnedCoins">0</span> Coins</p>
+        </div>
         <div class="gameover-btn-container">
-            <button id="restartBtn" class="gov-btn" onclick="restartGame(false)">Reiniciar</button>
-            <button id="menuBtn" class="gov-btn" onclick="restartGame(true)">Menu</button>
+            <button id="restartBtn" class="gov-btn" onclick="restartGame(false)"><i class="fa-solid fa-rotate-right"></i> Tentar de Novo</button>
+            <button id="menuBtn" class="gov-btn" onclick="restartGame(true)"><i class="fa-solid fa-right-from-bracket"></i> Sair p/ Menu</button>
         </div>
     </div>
-
+    
     <div id="victoryModal">
-        <h2 id="victoryTitle">🏆 VOCÊ GANHOU! 🏆</h2>
-        <p id="victoryText">Incrível! Você completou o modo normal atingindo <span id="victoryScore">0</span> pontos em <span id="victoryTime">00:00</span>!</p>
+        <h2 id="victoryTitle" style="color: #eab308;"><i class="fa-solid fa-trophy"></i> VITÓRIA!</h2>
+        <div class="stats-box">
+            <p id="victoryText" style="margin-bottom: 5px;">Pontos: <span id="victoryScore" style="color: #10b981;">0</span></p>
+            <p style="color: #f59e0b; font-size: 16px; margin-bottom: 15px;">Bônus: +<span id="victoryCoins">0</span> Coins</p>
+        </div>
         <div class="image-container">
-            <img id="victoryImage" src="https://i.pinimg.com/474x/e1/69/96/e16996de8f95ffad7527687f1c2b6bfa.jpg" alt="[Gato fazendo joinha]">
+            <img id="victoryImage" src="https://i.pinimg.com/474x/e1/69/96/e16996de8f95ffad7527687f1c2b6bfa.jpg" alt="Meme Gato" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27480%27%20height=%27270%27%3E%3Crect%20width=%27480%27%20height=%27270%27%20fill=%27%230b111e%27/%3E%3Ctext%20x=%27240%27%20y=%27125%27%20font-size=%2775%27%20text-anchor=%27middle%27%3E🐱%3C/text%3E%3Ctext%20x=%27240%27%20y=%27185%27%20font-size=%2720%27%20font-family=%27Arial%27%20fill=%27%23eab308%27%20font-weight=%27bold%27%20text-anchor=%27middle%27%20letter-spacing=%273%27%3EVIT%C3%93RIA!%3C/text%3E%3C/svg%3E'">
         </div>
         <div class="victory-btn-container">
-            <button id="victoryRestartBtn" class="vic-btn" onclick="restartGame(false)">Jogar Novamente</button>
-            <button id="victoryMenuBtn" class="vic-btn" onclick="restartGame(true)">Menu</button>
+            <button id="victoryRestartBtn" class="vic-btn" onclick="restartGame(false)"><i class="fa-solid fa-play"></i> Jogar de Novo</button>
+            <button id="victoryMenuBtn" class="vic-btn" onclick="restartGame(true)"><i class="fa-solid fa-house"></i> Voltar ao Menu</button>
         </div>
     </div>
 
     <div class="hud-overlay" id="hudOverlay">
         <div class="hud-header">
             <div style="display: flex; gap: 10px;">
-                <div class="hud-card" id="hudP1">
-                    <i class="fa-solid fa-trophy" id="iconP1"></i>
-                    <div>
-                        <div class="hud-label" id="labelP1">Pontos</div>
-                        <div id="scoreVal" class="hud-value">0</div>
-                    </div>
-                </div>
-
-                <div class="hud-card" id="hudP2" style="display: none; border-color: rgba(59, 130, 246, 0.4);">
-                    <i class="fa-solid fa-gamepad" style="color: #3b82f6;"></i>
-                    <div>
-                        <div class="hud-label">Pontos (P2)</div>
-                        <div id="p2ScoreVal" class="hud-value" style="color: #3b82f6;">0</div>
-                    </div>
-                </div>
+                <div class="hud-card" id="hudP1"><i class="fa-solid fa-trophy" id="iconP1"></i><div><div class="hud-label" id="labelP1">Pontos</div><div id="scoreVal" class="hud-value">0</div></div></div>
+                <div class="hud-card" id="hudP2" style="display: none; border-color: rgba(59, 130, 246, 0.4);"><i class="fa-solid fa-gamepad" style="color: #3b82f6;"></i><div><div class="hud-label">Pontos (P2)</div><div id="p2ScoreVal" class="hud-value" style="color: #3b82f6;">0</div></div></div>
+                <div class="hud-card" id="hudBoss" style="display: none; border-color: #ef4444;"><i class="fa-solid fa-heart" style="color: #ef4444;"></i><div><div class="hud-label">Vidas</div><div id="hpVal" class="hud-value" style="color: #ef4444;">❤️❤️❤️</div></div></div>
+                <div class="hud-card" id="hudWave" style="display: none; border-color: #f97316;"><i class="fa-solid fa-skull" style="color: #f97316;"></i><div><div class="hud-label">Wave</div><div id="waveVal" class="hud-value">1/10</div></div></div>
             </div>
-
-            <div class="hud-title-container">
-                <h1 id="hudTitle">Jogo da Cobrinha</h1>
-            </div>
+            <div class="hud-title-container"><h1 id="hudTitle">Jogo da Cobrinha</h1></div>
             <div style="display: flex; flex-direction: row; gap: 12px; align-items: center;">
                 <div id="gameMusicContainer"></div>
-                <div class="hud-card" id="backToMenuBtn" style="display: none; cursor: pointer; pointer-events: auto; border-color: rgba(239, 68, 68, 0.4);" onclick="restartGame(true)">
-                    <i class="fa-solid fa-right-from-bracket" style="color: #ef4444;"></i>
-                    <div>
-                        <div class="hud-label" style="color: rgba(239, 68, 68, 0.8);">Sair</div>
-                        <div class="hud-value" style="font-size: 14px; color: #fff;">MENU</div>
-                    </div>
-                </div>
-                <div class="hud-card">
-                    <i class="fa-solid fa-clock"></i>
-                    <div>
-                        <div class="hud-label">Duração</div>
-                        <div id="timeVal" class="hud-value">00:00</div>
-                    </div>
-                </div>
+                <div class="hud-card" id="turboBtn" style="display: none; cursor: pointer; border-color: rgba(168, 85, 247, 0.4);" onclick="toggleTurbo()"><i class="fa-solid fa-bolt" id="turboIcon" style="color: #a855f7;"></i><div><div class="hud-label" style="color: rgba(168, 85, 247, 0.8);">Tecla T</div><div class="hud-value" id="turboText" style="font-size: 14px; color: #fff;">TURBO</div></div></div>
+                <div class="hud-card" id="pauseBtn" style="cursor: pointer; border-color: rgba(245, 158, 11, 0.4);" onclick="togglePause()"><i class="fa-solid fa-pause" id="pauseIcon" style="color: #f59e0b;"></i><div><div class="hud-label" style="color: rgba(245, 158, 11, 0.8);">Ação</div><div class="hud-value" id="pauseText" style="font-size: 14px; color: #fff;">PAUSA</div></div></div>
+                <div class="hud-card" id="backToMenuBtn" style="display: none; cursor: pointer; border-color: rgba(239, 68, 68, 0.4);" onclick="restartGame(true)"><i class="fa-solid fa-right-from-bracket" style="color: #ef4444;"></i><div><div class="hud-label" style="color: rgba(239, 68, 68, 0.8);">Sair</div><div class="hud-value" style="font-size: 14px; color: #fff;">MENU</div></div></div>
+                <div class="hud-card"><i class="fa-solid fa-clock"></i><div><div class="hud-label">Duração</div><div id="timeVal" class="hud-value">00:00</div></div></div>
             </div>
         </div>
-        
-        <div id="magicAlert" class="status-alert">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span id="magicText">MODO DEUS: 7.0s</span>
-        </div>
-        <div id="poisonAlert" class="status-alert">
-            <i class="fa-solid fa-skull"></i>
-            <span id="poisonText">VENENO (LENTO): 6.5s</span>
-        </div>
-        <div id="luckyAlert" class="status-alert">
-            <i class="fa-solid fa-star"></i>
-            <span id="luckyText">SORTE: +100 PONTOS!</span>
-        </div>
+    </div> <div id="magicAlert" class="status-alert"><i class="fa-solid fa-wand-magic-sparkles"></i><span id="magicText"></span></div>
+    <div id="poisonAlert" class="status-alert"><i class="fa-solid fa-skull"></i><span id="poisonText"></span></div>
+    <div id="passiveAlert" class="status-alert"><i class="fa-solid fa-bolt"></i><span id="passiveText"></span></div>
+    <div id="startMsg">Pressione as setas (ou WASD) para iniciar</div>
 
-        <div id="passiveAlert" class="status-alert">
-            <i class="fa-solid fa-bolt"></i>
-            <span id="passiveText">PASSIVA ATIVADA!</span>
-        </div>
-        
-        <div id="startMsg">Pressione qualquer botão de seta ou rasteje para iniciar</div>
-    </div>
+    <div id="arenaContainer"><canvas id="gameCanvas"></canvas></div>
 
-    <div id="arenaContainer">
-        <canvas id="gameCanvas"></canvas>
-    </div>
-
-    <script>
-        // ==========================================
-        // CONFIGURAÇÃO DO FIREBASE (PLACAR GLOBAL)
-        // ==========================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyCzpjTiIGzIPrLjgCCLJDb1HW260gjxloE",
-            authDomain: "jogo-da-cobrinha-de1c1.firebaseapp.com",
-            databaseURL: "https://jogo-da-cobrinha-de1c1-default-rtdb.firebaseio.com",
-            projectId: "jogo-da-cobrinha-de1c1",
-            storageBucket: "jogo-da-cobrinha-de1c1.firebasestorage.app",
-            messagingSenderId: "456703044496",
-            appId: "1:456703044496:web:3c4874f60f90e205dea115"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
-        let playerId = localStorage.getItem('snakePlayerId');
-        if (!playerId) {
-            playerId = 'player_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('snakePlayerId', playerId);
-        }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const nameInput = document.getElementById("playerNameInput");
-            if (nameInput) nameInput.value = localStorage.getItem("snakePlayerName") || "";
-            loadLeaderboard();
-        });
-
-        function saveGlobalScore(finalScore) {
-            if (gameMode !== 'infinite') return; 
-
-            let nameInput = document.getElementById("playerNameInput").value.trim();
-            let playerName = nameInput !== "" ? nameInput : "Anônimo";
-            localStorage.setItem("snakePlayerName", playerName);
-
-            let bestLocalScore = parseInt(localStorage.getItem('snakeBestScore')) || 0;
-
-            if (finalScore > bestLocalScore) {
-                localStorage.setItem('snakeBestScore', finalScore);
-                database.ref('leaderboard_v1_7/' + playerId).set({
-                    name: playerName,
-                    score: finalScore,
-                    timestamp: Date.now()
-                });
-            } else if (finalScore > 0 && finalScore === bestLocalScore) {
-                 database.ref('leaderboard_v1_7/' + playerId).update({
-                    name: playerName
-                });
-            }
-        }
-
-        function loadLeaderboard() {
-            const listContainer = document.getElementById("leaderboardList");
-            listContainer.innerHTML = "<li style='justify-content:center; color:#94a3b8;'>Carregando...</li>";
-            
-            database.ref('leaderboard_v1_7').orderByChild('score').limitToLast(10).on('value', snapshot => {
-                let scores = [];
-                snapshot.forEach(child => {
-                    scores.push(child.val());
-                });
-                scores.reverse(); 
-                
-                listContainer.innerHTML = "";
-                if (scores.length === 0) {
-                    listContainer.innerHTML = "<li style='justify-content:center; color:#94a3b8;'>Nenhuma pontuação ainda! Seja o primeiro.</li>";
-                } else {
-                    scores.forEach((s, index) => {
-                        let li = document.createElement("li");
-                        let rankColor = index === 0 ? "#eab308" : index === 1 ? "#94a3b8" : index === 2 ? "#b45309" : "#f59e0b";
-                        li.innerHTML = `<span class="lb-rank" style="color: ${rankColor}">#${index + 1}</span> <span class="lb-name">${s.name}</span> <span class="lb-score">${s.score} pts</span>`;
-                        listContainer.appendChild(li);
-                    });
-                }
-            });
-        }
-
-        // ==========================================
-        // VARIÁVEIS E DOM DO JOGO
-        // ==========================================
-        const deviceScreen = document.getElementById("deviceScreen");
-        const mobileControls = document.getElementById("mobileControls");
-        const startScreen = document.getElementById("startScreen");
-        const startMsg = document.getElementById("startMsg");
-        const canvas = document.getElementById("gameCanvas");
-        const ctx = canvas.getContext("2d");
-        const scoreDisplay = document.getElementById("scoreVal");
-        const timeDisplay = document.getElementById("timeVal");
-        
-        const magicAlert = document.getElementById("magicAlert");
-        const magicText = document.getElementById("magicText");
-        const poisonAlert = document.getElementById("poisonAlert");
-        const poisonText = document.getElementById("poisonText");
-        const luckyAlert = document.getElementById("luckyAlert");
-        const passiveAlert = document.getElementById("passiveAlert");
-        const passiveText = document.getElementById("passiveText");
-        
-        const colorPicker = document.getElementById("snakeColorPicker");
-        const p2ColorPicker = document.getElementById("p2SnakeColorPicker");
-        const selectorsGroup = document.querySelector(".selectors-group");
-        const gameMusicContainer = document.getElementById("gameMusicContainer");
-        const musicToggleBtn = document.getElementById("musicToggleBtn");
-        const musicIcon = document.getElementById("musicIcon");
-        const musicStatus = document.getElementById("musicStatus");
-        
-        const gameOverModal = document.getElementById("gameOverModal");
-        const finalScore = document.getElementById("finalScore");
-        const finalTime = document.getElementById("finalTime");
-
-        const victoryModal = document.getElementById("victoryModal");
-        const victoryTitle = document.getElementById("victoryTitle");
-        const victoryText = document.getElementById("victoryText");
-        const victoryImage = document.getElementById("victoryImage");
-        
-        const scaryOverlay = document.getElementById("scaryOverlay");
-
-        const bgMusic = new Audio("https://files.catbox.moe/hcpxnm.mp3");
-        const scareSound = new Audio("https://www.myinstants.com/media/sounds/fnaf-jumpscare-sound.mp3");
-        bgMusic.loop = true; 
-        bgMusic.volume = 0.3; 
-        scareSound.volume = 1.0; 
-
-        let isMusicPausedManually = false;
-        let isMobile = false;
-        let size = 26; 
-
-        let score = 0;
-        let x = 0; let y = 0;
-        let vx = 0; let vy = 0;
-        const baseSpeed = 3.5; 
-        let curSpeed = baseSpeed;
-        let path = []; let snakeLen = 5; const spacing = 4; 
-        
-        let trip = false; let tripEnd = 0; 
-        let isPoisoned = false; let poisonEnd = 0;
-
-        let p2_score = 0;
-        let p2_x = 0; let p2_y = 0;
-        let p2_vx = 0; let p2_vy = 0;
-        let p2_curSpeed = baseSpeed;
-        let p2_path = []; let p2_snakeLen = 5;
-        let p2_trip = false; let p2_tripEnd = 0;
-        let p2_isPoisoned = false; let p2_poisonEnd = 0;
-
-        let foods = []; 
-        let mushroom = null;
-        let rotten = null;
-        
-        let mTimer = null; let rTimer = null;
-        let startMatch = null; let started = false; let over = false;
-        let isScaring = false; 
-
-        let gameMode = 'normal'; 
-        let snakeColor = "#10b981"; 
-        let snakeOutlineColor = "#022c22"; 
-        let p2_snakeColor = "#3b82f6";
-        let p2_snakeOutlineColor = "#1e3a8a";
-        
-        let luckyTimerTimeout = null;
-        let passiveTimeout = null;
-        let isPassiveActive = false;
-        
-        let passives = {
-            trap: 0, fever: 0, curse: 0, jackpot: 0, jackpotMult: 1, king: 0, chaos: 0, bleed: 0, confusion: 0
-        };
-        let isReversed = false;
-        let isDark = false;
-
-        let lastFrameTime = 0;
-        const fpsInterval = 1000 / 60;
-
-        // ==========================================
-        // LÓGICA DO JOGO E FUNÇÕES
-        // ==========================================
-        function shadeColor(hex, factor) {
-            let num = parseInt(hex.replace("#",""), 16),
-                R = (num >> 16), G = (num >> 8 & 0x00FF), B = (num & 0x0000FF);
-            R = Math.floor(R * factor); G = Math.floor(G * factor); B = Math.floor(B * factor);
-            return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
-        }
-
-        colorPicker.addEventListener("input", (e) => {
-            snakeColor = e.target.value;
-            snakeOutlineColor = shadeColor(snakeColor, 0.25);
-            document.querySelector('#p1ColorContainer .color-selector-label').style.color = snakeColor;
-            if(gameMode === 'multiplayer' || gameMode === 'arena') {
-                document.getElementById('scoreVal').style.color = snakeColor;
-                document.getElementById('iconP1').style.color = snakeColor;
-            }
-        });
-
-        if (p2ColorPicker) {
-            p2ColorPicker.addEventListener("input", (e) => {
-                p2_snakeColor = e.target.value;
-                p2_snakeOutlineColor = shadeColor(p2_snakeColor, 0.25);
-                document.querySelector('#p2ColorContainer .color-selector-label').style.color = p2_snakeColor;
-                if(gameMode === 'multiplayer' || gameMode === 'arena') {
-                    document.getElementById('p2ScoreVal').style.color = p2_snakeColor;
-                    document.getElementById('hudP2').querySelector('.fa-gamepad').style.color = p2_snakeColor;
-                    document.getElementById('hudP2').style.borderColor = p2_snakeOutlineColor;
-                }
-            });
-        }
-
-        document.addEventListener("click", () => {
-            bgMusic.play().then(() => {
-                bgMusic.pause();
-            }).catch(e => console.log("Aguardando interação..."));
-        }, { once: true });
-
-        musicToggleBtn.addEventListener("click", () => {
-            if (bgMusic.paused) {
-                bgMusic.play().then(() => {
-                    isMusicPausedManually = false;
-                    musicIcon.className = "fa-solid fa-volume-high";
-                    musicIcon.style.color = "#10b981";
-                    musicStatus.innerText = "LIGADA";
-                }).catch(e => console.log("Erro ao tocar música:", e));
-            } else {
-                bgMusic.pause();
-                isMusicPausedManually = true;
-                musicIcon.className = "fa-solid fa-volume-xmark";
-                musicIcon.style.color = "#ef4444";
-                musicStatus.innerText = "PAUSADA";
-            }
-        });
-
-        function selectDevice(type) {
-            const mpBtn = document.getElementById("multiplayerBtn");
-            const arenaBtn = document.getElementById("arenaBtn");
-            if (type === 'mobile') {
-                isMobile = true;
-                size = 14; 
-                if (mpBtn) mpBtn.style.display = "none";
-                if (arenaBtn) arenaBtn.style.display = "none";
-            } else {
-                isMobile = false;
-                size = 26;
-                if (mpBtn) mpBtn.style.display = "flex";
-                if (arenaBtn) arenaBtn.style.display = "flex";
-            }
-            
-            deviceScreen.style.opacity = 0;
-            setTimeout(() => {
-                deviceScreen.style.display = "none";
-            }, 500);
-        }
-
-        function handleInput(keyCode) {
-            if (isScaring || over) return; 
-            if (startScreen.style.display !== "none" || deviceScreen.style.display !== "none") return;
-
-            let mappedCode = keyCode;
-
-            if (isReversed && gameMode === 'infinite') {
-                if (keyCode == 37) mappedCode = 39;
-                else if (keyCode == 39) mappedCode = 37;
-                else if (keyCode == 38) mappedCode = 40;
-                else if (keyCode == 40) mappedCode = 38;
-                else if (keyCode == 65) mappedCode = 68; 
-                else if (keyCode == 68) mappedCode = 65; 
-                else if (keyCode == 87) mappedCode = 83; 
-                else if (keyCode == 83) mappedCode = 87; 
-            }
-
-            const validKeys = [37, 38, 39, 40, 65, 68, 83, 87, 73, 74, 75, 76]; 
-            if(validKeys.includes(mappedCode)) {
-                if(!started) {
-                    started = true; 
-                    startMatch = Date.now(); 
-                    startMsg.style.display = "none";
-                    
-                    if (gameMode === 'normal' || gameMode === 'multiplayer') {
-                        mTimer = setInterval(() => { if(!mushroom) mushroom = spawn(); }, 20000);
-                        rTimer = setInterval(() => { if(!rotten) rotten = spawn(); }, 15000);
-                    } else if (gameMode === 'infinite') {
-                        startPassiveTimeoutChain();
-                    }
-                }
-                
-                if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                    if ((mappedCode == 37 || mappedCode == 65) && vx <= 0) { vx = -curSpeed; vy = 0; }
-                    if ((mappedCode == 38 || mappedCode == 87) && vy <= 0) { vx = 0; vy = -curSpeed; }
-                    if ((mappedCode == 39 || mappedCode == 68) && vx >= 0) { vx = curSpeed; vy = 0; }
-                    if ((mappedCode == 40 || mappedCode == 83) && vy >= 0) { vx = 0; vy = curSpeed; } 
-
-                    if (keyCode == 74 && p2_vx <= 0) { p2_vx = -p2_curSpeed; p2_vy = 0; } 
-                    if (keyCode == 73 && p2_vy <= 0) { p2_vx = 0; p2_vy = -p2_curSpeed; } 
-                    if (keyCode == 76 && p2_vx >= 0) { p2_vx = p2_curSpeed; p2_vy = 0; } 
-                    if (keyCode == 75 && p2_vy >= 0) { p2_vx = 0; p2_vy = p2_curSpeed; } 
-                } else {
-                    if ((mappedCode == 37 || mappedCode == 65) && vx <= 0) { vx = -curSpeed; vy = 0; }
-                    if ((mappedCode == 38 || mappedCode == 87) && vy <= 0) { vx = 0; vy = -curSpeed; }
-                    if ((mappedCode == 39 || mappedCode == 68) && vx >= 0) { vx = curSpeed; vy = 0; }
-                    if ((mappedCode == 40 || mappedCode == 83) && vy >= 0) { vx = 0; vy = curSpeed; } 
-                }
-            }
-        }
-
-        document.addEventListener("keydown", e => {
-            if (document.activeElement === document.getElementById("playerNameInput")) return; 
-            const validKeys = [37, 38, 39, 40, 65, 68, 83, 87, 73, 74, 75, 76]; 
-            if(validKeys.includes(e.keyCode)) e.preventDefault();
-            handleInput(e.keyCode);
-        });
-
-        function iniciarJogoCompleto(mode) {
-            gameMode = mode;
-            
-            let pName = document.getElementById("playerNameInput").value.trim();
-            localStorage.setItem("snakePlayerName", pName !== "" ? pName : "Anônimo");
-
-            gameMusicContainer.appendChild(musicToggleBtn);
-
-            if (mode === 'multiplayer' || mode === 'arena') {
-                document.getElementById('hudP2').style.display = 'flex';
-                document.getElementById('labelP1').innerText = 'PONTOS (P1)';
-                
-                document.getElementById('scoreVal').style.color = snakeColor;
-                document.getElementById('iconP1').style.color = snakeColor;
-                
-                document.getElementById('p2ScoreVal').style.color = p2_snakeColor;
-                document.getElementById('hudP2').querySelector('.fa-gamepad').style.color = p2_snakeColor;
-                document.getElementById('hudP2').style.borderColor = p2_snakeOutlineColor;
-
-                document.getElementById("hudTitle").innerText = mode === 'arena' ? "Arena Multiplayer" : "Multiplayer";
-            } else {
-                document.getElementById('hudP2').style.display = 'none';
-                document.getElementById('labelP1').innerText = 'PONTOS';
-                
-                document.getElementById('scoreVal').style.color = '#fff';
-                document.getElementById('iconP1').style.color = '#10b981';
-                
-                if (mode === 'normal') document.getElementById("hudTitle").innerText = "Cobrinha (Normal)";
-                else document.getElementById("hudTitle").innerText = "Cobrinha (Infinito)";
-            }
-
-            document.getElementById('backToMenuBtn').style.display = 'flex';
-            document.getElementById("hudOverlay").style.display = "flex";
-            document.getElementById("arenaContainer").style.display = "flex";
-
-            resize();
-
-            startScreen.style.opacity = 0;
-            setTimeout(() => {
-                startScreen.style.display = "none";
-            }, 500);
-            
-            if (isMobile) {
-                mobileControls.style.display = "flex";
-            }
-
-            initSnake();
-
-            if (!isMusicPausedManually) {
-                bgMusic.play().then(() => {
-                    console.log("Música de fundo iniciada.");
-                }).catch(e => {
-                    bgMusic.play();
-                });
-            }
-        }
-
-        function resize() { 
-            const container = document.getElementById("arenaContainer");
-            if (container && container.style.display !== "none") {
-                const paddingX = isMobile ? 10 : 40; 
-                const paddingY = isMobile ? 10 : 40; 
-                canvas.width = Math.floor(container.clientWidth - paddingX); 
-                canvas.height = Math.floor(container.clientHeight - paddingY); 
-            } else {
-                canvas.width = window.innerWidth; 
-                canvas.height = window.innerHeight; 
-            }
-            
-            if (typeof x !== 'undefined' && x > canvas.width) x = Math.max(0, canvas.width - size);
-            if (typeof y !== 'undefined' && y > canvas.height) y = Math.max(0, canvas.height - size);
-            if (typeof p2_x !== 'undefined' && p2_x > canvas.width) p2_x = Math.max(0, canvas.width - size);
-            if (typeof p2_y !== 'undefined' && p2_y > canvas.height) p2_y = Math.max(0, canvas.height - size);
-        }
-        window.addEventListener('resize', resize); 
-        resize();
-
-        function initSnake() {
-            if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                x = canvas.width / 3;
-                y = canvas.height / 2;
-                p2_x = (canvas.width / 3) * 2;
-                p2_y = canvas.height / 2;
-                
-                p2_vx = 0; p2_vy = 0;
-                p2_curSpeed = baseSpeed;
-                p2_snakeLen = 5;
-                p2_path = [];
-                for (let i = 0; i < p2_snakeLen * spacing; i++) { p2_path.push({x: p2_x, y: p2_y}); }
-                p2_score = 0;
-                p2_trip = false; p2_isPoisoned = false;
-                document.getElementById('p2ScoreVal').innerText = "0";
-            } else {
-                x = canvas.width / 2;
-                y = canvas.height / 2;
-            }
-
-            vx = 0; vy = 0;
-            curSpeed = baseSpeed;
-            snakeLen = 5;
-            path = [];
-            for (let i = 0; i < snakeLen * spacing; i++) { path.push({x: x, y: y}); }
-            foods = [spawn()];
-        }
-
-        function spawn() { 
-            const margin = isMobile ? 30 : 60;
-            let newX, newY;
-            let isOnSnake;
-
-            do {
-                isOnSnake = false;
-                newX = Math.random() * (canvas.width - margin * 2) + margin;
-                newY = Math.random() * (canvas.height - margin * 2) + margin;
-
-                for (let i = 0; i < path.length; i++) {
-                    if (Math.hypot(path[i].x - newX, path[i].y - newY) < size) {
-                        isOnSnake = true;
-                        break;
-                    }
-                }
-
-                if (!isOnSnake && (gameMode === 'multiplayer' || gameMode === 'arena')) {
-                    for (let i = 0; i < p2_path.length; i++) {
-                        if (Math.hypot(p2_path[i].x - newX, p2_path[i].y - newY) < size) {
-                            isOnSnake = true;
-                            break;
-                        }
-                    }
-                }
-            } while (isOnSnake);
-
-            return { 
-                x: newX, 
-                y: newY 
-            }; 
-        }
-
-        function startPassiveTimeoutChain() {
-            clearPassiveTimers();
-            passiveTimeout = setTimeout(() => {
-                if (!over && started && gameMode === 'infinite') { triggerRandomPassive(); }
-            }, 40000); 
-        }
-
-        function clearPassiveTimers() {
-            if (passiveTimeout) { clearTimeout(passiveTimeout); passiveTimeout = null; }
-        }
-
-        function triggerRandomPassive() {
-            for (let key in passives) passives[key] = 0;
-            isReversed = false; isDark = false;
-            clearPassiveTimers();
-
-            let roll = Math.floor(Math.random() * 8) + 1; 
-            applyPassive(roll);
-        }
-
-        function applyPassive(roll, overrideDuration = null) {
-            let now = Date.now();
-            if (roll === 1) passives.trap = now + (overrideDuration || 10000);
-            if (roll === 2) passives.fever = now + (overrideDuration || 10000);
-            if (roll === 3) passives.curse = now + (overrideDuration || 7000);
-            if (roll === 4) { passives.jackpot = 3; passives.jackpotMult = [5, 10, 20][Math.floor(Math.random() * 3)]; }
-            if (roll === 5) passives.king = now + (overrideDuration || 15000);
-            if (roll === 6) { 
-                passives.chaos = now + 7000;
-                let pool = [1, 2, 3, 5, 7, 8]; 
-                let num = Math.random() > 0.5 ? 2 : 3;
-                for(let i=0; i<num; i++) {
-                    let r = pool.splice(Math.floor(Math.random()*pool.length), 1)[0];
-                    applyPassive(r, 7000);
-                }
-            }
-            if (roll === 7) passives.bleed = now + (overrideDuration || 10000);
-            if (roll === 8) passives.confusion = now + (overrideDuration || 7000);
-        }
-
-        function format(ms) { 
-            let s = Math.floor(ms/1000); 
-            return `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`; 
-        }
-
-        function gameLoop(timestamp) {
-            if (over) return;
-            requestAnimationFrame(gameLoop);
-            
-            if (!timestamp) timestamp = 0;
-            let deltaTime = timestamp - lastFrameTime;
-            
-            if (deltaTime > fpsInterval) {
-                lastFrameTime = timestamp - (deltaTime % fpsInterval);
-
-                if (isScaring) { drawScene(); return; }
-                updateLogic();
-                drawScene();
-            }
-        }
-
-        function checkVictory() {
-            if (gameMode === 'normal' && score >= 1000 && !over) {
-                triggerVictory("Você");
-            } else if (gameMode === 'multiplayer') {
-                if (score >= 500 && !over) {
-                    triggerVictory("Jogador 1 (Verde)");
-                } else if (p2_score >= 500 && !over) {
-                    triggerVictory("Jogador 2 (Azul)");
-                }
-            }
-        }
-
-        function triggerVictory(winnerName) {
-            over = true;
-            started = false;
-            clearInterval(mTimer); 
-            clearInterval(rTimer); 
-            clearPassiveTimers();
-            bgMusic.pause();
-
-            if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                if (winnerName === "EMPATE") {
-                    victoryTitle.innerText = `⚖️ EMPATE! ⚖️`;
-                    victoryText.innerHTML = `Que combate épico! As duas cobras bateram as cabeças ao mesmo tempo!<br><br>Tempo de Combate: <span id="victoryTime">00:00</span>`;
-                } else {
-                    victoryTitle.innerText = `🏆 O ${winnerName.toUpperCase()} VENCEU! 🏆`;
-                    if (gameMode === 'arena') {
-                        victoryText.innerHTML = `Belo abate! Sobreviveu à arena num tempo de <span id="victoryTime">00:00</span>!`;
-                    } else {
-                        victoryText.innerHTML = `Incrível corrida! Chegou aos 500 pontos primeiro num tempo de <span id="victoryTime">00:00</span>!`;
-                    }
-                }
-            } else {
-                saveGlobalScore(score); 
-                victoryTitle.innerText = `🏆 VOCÊ GANHOU! 🏆`;
-                victoryText.innerHTML = `Incrível! Você completou o modo atingindo <span id="victoryScore">${score}</span> pontos em <span id="victoryTime">00:00</span>!`;
-            }
-            
-            document.getElementById("victoryTime").innerText = format(Date.now() - startMatch);
-            victoryModal.style.display = "block";
-        }
-
-        function updateLogic() {
-            if(!started) return;
-            timeDisplay.innerText = format(Date.now() - startMatch);
-            let now = Date.now();
-
-            if (gameMode === 'infinite') {
-                let pDisplay = [];
-                let pTimeLeft = 0;
-                let currentlyActive = false;
-
-                if (passives.chaos > now) {
-                    pDisplay.push("🎲 CAOS");
-                    pTimeLeft = passives.chaos - now;
-                    currentlyActive = true;
-                } else {
-                    if (passives.trap > now) { pDisplay.push("🪤 ARMADILHA"); pTimeLeft = Math.max(pTimeLeft, passives.trap - now); currentlyActive = true; }
-                    if (passives.fever > now) { pDisplay.push("🔥 FEBRE"); pTimeLeft = Math.max(pTimeLeft, passives.fever - now); currentlyActive = true; }
-                    if (passives.curse > now) { pDisplay.push("💀 MALDIÇÃO"); pTimeLeft = Math.max(pTimeLeft, passives.curse - now); currentlyActive = true; }
-                    if (passives.king > now) { pDisplay.push("👑 REI DAS COBRAS"); pTimeLeft = Math.max(pTimeLeft, passives.king - now); currentlyActive = true; }
-                    if (passives.bleed > now) { pDisplay.push("🩸 HEMORRAGIA"); pTimeLeft = Math.max(pTimeLeft, passives.bleed - now); currentlyActive = true; }
-                    if (passives.confusion > now) { pDisplay.push("🌀 CONFUSÃO"); pTimeLeft = Math.max(pTimeLeft, passives.confusion - now); currentlyActive = true; }
-                }
-
-                if (passives.jackpot > 0) { 
-                    if (passives.chaos <= now) { pDisplay.push(`🎰 JACKPOT (${passives.jackpotMult}X)`); }
-                    currentlyActive = true; 
-                }
-
-                if (currentlyActive) {
-                    isPassiveActive = true;
-                    passiveAlert.style.display = "flex";
-                    if (passives.jackpot > 0 && pDisplay.length === 1) {
-                        passiveText.innerText = `🎰 JACKPOT (${passives.jackpot} RESTANTES - ${passives.jackpotMult}X)`;
-                    } else {
-                        passiveText.innerText = `${pDisplay.join(" + ")}: ${(pTimeLeft/1000).toFixed(1)}s`;
-                    }
-
-                    if (passives.fever > now && foods.length < 10) foods.push(spawn());
-                    
-                    if (passives.curse > now) {
-                        isDark = true;
-                        if (Math.random() < 0.1) { score -= 2; score = Math.max(0, score); scoreDisplay.innerText = score; }
-                    } else { isDark = false; }
-                    
-                    if (passives.bleed > now) {
-                        if (Math.random() < 0.1) {
-                            score -= 1; score = Math.max(0, score); scoreDisplay.innerText = score;
-                            if (snakeLen > 5 && Math.random() < 0.2) snakeLen--;
-                        }
-                    }
-                    isReversed = (passives.confusion > now);
-
-                } else {
-                    if (isPassiveActive) {
-                        isPassiveActive = false;
-                        passiveAlert.style.display = "none";
-                        isDark = false; isReversed = false;
-                        while (foods.length > 1) foods.pop(); 
-                        startPassiveTimeoutChain();
-                    }
-                }
-            }
-
-            if (gameMode !== 'infinite') {
-                if(trip) {
-                    if(tripEnd - Date.now() <= 0) { trip = false; curSpeed = baseSpeed; resetVelocity(); }
-                }
-                if(isPoisoned) {
-                     if(poisonEnd - Date.now() <= 0) { isPoisoned = false; curSpeed = trip ? baseSpeed * 1.6 : baseSpeed; resetVelocity(); }
-                }
-                if (gameMode === 'multiplayer') {
-                    if(p2_trip) { if(p2_tripEnd - Date.now() <= 0) { p2_trip = false; p2_curSpeed = baseSpeed; resetVelocityP2(); } }
-                    if(p2_isPoisoned) { if(p2_poisonEnd - Date.now() <= 0) { p2_isPoisoned = false; p2_curSpeed = p2_trip ? baseSpeed * 1.6 : baseSpeed; resetVelocityP2(); } }
-                }
-
-                if (gameMode === 'multiplayer') {
-                    if (trip || p2_trip) {
-                        magicAlert.style.display = "flex";
-                        if (trip && p2_trip) { magicText.innerText = `P1: ${(Math.max(0, tripEnd - Date.now())/1000).toFixed(1)}s | P2: ${(Math.max(0, p2_tripEnd - Date.now())/1000).toFixed(1)}s`; } 
-                        else if (trip) { magicText.innerText = `P1 DEUS: ${(Math.max(0, tripEnd - Date.now())/1000).toFixed(1)}s`; } 
-                        else { magicText.innerText = `P2 DEUS: ${(Math.max(0, p2_tripEnd - Date.now())/1000).toFixed(1)}s`; }
-                    } else { magicAlert.style.display = "none"; }
-
-                    if (isPoisoned || p2_isPoisoned) {
-                        poisonAlert.style.display = "flex"; canvas.classList.add("poisoned-canvas");
-                        if (isPoisoned && p2_isPoisoned) { document.getElementById('poisonText').innerText = `P1: ${(Math.max(0, poisonEnd - Date.now())/1000).toFixed(1)}s | P2: ${(Math.max(0, p2_poisonEnd - Date.now())/1000).toFixed(1)}s`; } 
-                        else if (isPoisoned) { document.getElementById('poisonText').innerText = `P1 VENENO: ${(Math.max(0, poisonEnd - Date.now())/1000).toFixed(1)}s`; } 
-                        else { document.getElementById('poisonText').innerText = `P2 VENENO: ${(Math.max(0, p2_poisonEnd - Date.now())/1000).toFixed(1)}s`; }
-                    } else { poisonAlert.style.display = "none"; canvas.classList.remove("poisoned-canvas"); }
-                } else if (gameMode === 'normal') {
-                    if (trip) { magicAlert.style.display = "flex"; magicText.innerText = `MODO DEUS: ${(Math.max(0, tripEnd - Date.now())/1000).toFixed(1)}s`; } 
-                    else { magicAlert.style.display = "none"; }
-                    if (isPoisoned) {
-                        poisonAlert.style.display = "flex"; document.getElementById('poisonText').innerText = `VENENO (LENTO): ${(Math.max(0, poisonEnd - Date.now())/1000).toFixed(1)}s`; canvas.classList.add("poisoned-canvas");
-                    } else { poisonAlert.style.display = "none"; canvas.classList.remove("poisoned-canvas"); }
-                }
-            }
-
-            let p1_t = gameMode === 'arena' ? size + (snakeLen - 5) * 0.6 : size;
-            let p2_t = gameMode === 'arena' ? size + (p2_snakeLen - 5) * 0.6 : size;
-
-            if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                if (x + vx < p1_t/2) { x = p1_t/2; vx = 0; }
-                else if (x + vx > canvas.width - p1_t/2) { x = canvas.width - p1_t/2; vx = 0; }
-                else x += vx;
-
-                if (y + vy < p1_t/2) { y = p1_t/2; vy = 0; }
-                else if (y + vy > canvas.height - p1_t/2) { y = canvas.height - p1_t/2; vy = 0; }
-                else y += vy;
-            } else {
-                x += vx; y += vy;
-                
-                let isInvincible = trip || (gameMode === 'infinite' && (passives.chaos > now || false));
-                if (isInvincible) {
-                    let teleported = false; let dx = 0; let dy = 0;
-                    if(x < 0) { x = canvas.width; dx = canvas.width; teleported = true; } 
-                    else if(x > canvas.width) { x = 0; dx = -canvas.width; teleported = true; }
-                    if(y < 0) { y = canvas.height; dy = canvas.height; teleported = true; } 
-                    else if(y > canvas.height) { y = 0; dy = -canvas.height; teleported = true; }
-                    if(teleported) { path = path.map(p => ({ x: p.x + dx, y: p.y + dy })); }
-                } else if(x < 0 || y < 0 || x > canvas.width || y > canvas.height) { 
-                    triggerGameOver(); return; 
-                }
-            }
-            path.unshift({x, y});
-            if(path.length > snakeLen * spacing) path.pop();
-
-            if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                if (p2_x + p2_vx < p2_t/2) { p2_x = p2_t/2; p2_vx = 0; }
-                else if (p2_x + p2_vx > canvas.width - p2_t/2) { p2_x = canvas.width - p2_t/2; p2_vx = 0; }
-                else p2_x += p2_vx;
-
-                if (p2_y + p2_vy < p2_t/2) { p2_y = p2_t/2; p2_vy = 0; }
-                else if (p2_y + p2_vy > canvas.height - p2_t/2) { p2_y = canvas.height - p2_t/2; p2_vy = 0; }
-                else p2_y += p2_vy;
-                
-                p2_path.unshift({x: p2_x, y: p2_y});
-                if(p2_path.length > p2_snakeLen * spacing) p2_path.pop();
-            }
-
-            for (let i = foods.length - 1; i >= 0; i--) {
-                let f = foods[i];
-                if(Math.hypot(x-f.x, y-f.y) < p1_t/2 + 5) { 
-                    let applePoints = 10;
-                    if (gameMode === 'normal') applePoints = 25;
-                    else if (gameMode === 'multiplayer') applePoints = 20;
-                    else if (gameMode === 'infinite') {
-                        applePoints = 25;
-                        let isTrapTriggered = false;
-                        if (passives.trap > now) {
-                            if (Math.random() < 0.5) {
-                                applePoints = -[25, 70, 100, 200][Math.floor(Math.random()*4)];
-                                isTrapTriggered = true;
-                            }
-                        } 
-                        
-                        if (!isTrapTriggered) {
-                            if (passives.king > now) applePoints *= 2;
-                            if (passives.jackpot > 0) {
-                                applePoints *= passives.jackpotMult;
-                                passives.jackpot--;
-                            }
-                        }
-                    }
-
-                    score += applePoints; 
-                    score = Math.max(0, score);
-                    scoreDisplay.innerText = score; 
-                    if (applePoints > 0) snakeLen += 4; 
-                    else if (snakeLen > 5) snakeLen -= 2;
-                    
-                    foods.splice(i, 1); 
-                    if (foods.length === 0 || gameMode !== 'infinite') foods.push(spawn()); 
-                    
-                    checkVictory(); 
-                }
-            }
-
-            if(gameMode === 'multiplayer' || gameMode === 'arena') {
-                for (let i = foods.length - 1; i >= 0; i--) {
-                    let f = foods[i];
-                    if(Math.hypot(p2_x-f.x, p2_y-f.y) < p2_t/2 + 5) { 
-                        let p2ApplePoints = (gameMode === 'multiplayer') ? 20 : 10;
-                        p2_score += p2ApplePoints; 
-                        document.getElementById('p2ScoreVal').innerText = p2_score; 
-                        p2_snakeLen += 4; 
-                        foods.splice(i, 1);
-                        if (foods.length === 0) foods.push(spawn());
-                        checkVictory(); 
-                    }
-                }
-            }
-
-            if (gameMode === 'arena' && path.length > 5 && p2_path.length > 5) {
-                let p1_dead = false; let p2_dead = false;
-                for (let i = 2; i < p2_path.length; i += 2) { 
-                    if (Math.hypot(x - p2_path[i].x, y - p2_path[i].y) < (p1_t / 2 + p2_t / 2) * 0.75) { p1_dead = true; break; }
-                }
-                for (let i = 2; i < path.length; i += 2) {
-                    if (Math.hypot(p2_x - path[i].x, p2_y - path[i].y) < (p2_t / 2 + p1_t / 2) * 0.75) { p2_dead = true; break; }
-                }
-                
-                if (p1_dead && p2_dead) { triggerVictory("EMPATE"); } 
-                else if (p1_dead) { triggerVictory("Jogador 2 (Azul)"); } 
-                else if (p2_dead) {
-                    let pName = document.getElementById("playerNameInput").value.trim();
-                    triggerVictory(pName !== "" ? pName : "Jogador 1 (Verde)");
-                }
-            }
-
-            if((gameMode === 'normal' || gameMode === 'multiplayer') && mushroom && Math.hypot(x-mushroom.x, y-mushroom.y) < size) {
-                mushroom = null; trip = true; tripEnd = Date.now() + 7000; 
-                if(!isPoisoned) { curSpeed = baseSpeed * 1.6; resetVelocity(); }
-            }
-            if((gameMode === 'normal' || gameMode === 'multiplayer') && rotten && Math.hypot(x-rotten.x, y-rotten.y) < size) {
-                rotten = null; 
-                let roleta = Math.random();
-                if (gameMode === 'multiplayer') {
-                    if (roleta < 0.5) {
-                        isPoisoned = true; poisonEnd = Date.now() + 6500;
-                        curSpeed = baseSpeed * 0.5; resetVelocity();
-                    } else {
-                        score += 50; scoreDisplay.innerText = score; 
-                        document.getElementById('luckyText').innerText = "P1: +50 PONTOS!";
-                        luckyAlert.style.display = "flex";
-                        clearTimeout(luckyTimerTimeout); luckyTimerTimeout = setTimeout(() => { luckyAlert.style.display = "none"; }, 2000);
-                        checkVictory(); 
-                    }
-                } else {
-                    if (roleta < 0.33) { triggerSusto(); } 
-                    else if (roleta < 0.66) {
-                        isPoisoned = true; poisonEnd = Date.now() + 6500; canvas.classList.add("poisoned-canvas"); 
-                        curSpeed = baseSpeed * 0.5; resetVelocity();
-                    } else {
-                        score += 100; scoreDisplay.innerText = score; 
-                        document.getElementById('luckyText').innerText = "SORTE: +100 PONTOS!";
-                        luckyAlert.style.display = "flex";
-                        clearTimeout(luckyTimerTimeout); luckyTimerTimeout = setTimeout(() => { luckyAlert.style.display = "none"; }, 2000);
-                        checkVictory(); 
-                    }
-                }
-            }
-
-            if (gameMode === 'multiplayer') {
-                if(mushroom && Math.hypot(p2_x-mushroom.x, p2_y-mushroom.y) < size) {
-                    mushroom = null; p2_trip = true; p2_tripEnd = Date.now() + 7000; 
-                    if(!p2_isPoisoned) { p2_curSpeed = baseSpeed * 1.6; resetVelocityP2(); }
-                }
-                if(rotten && Math.hypot(p2_x-rotten.x, p2_y-rotten.y) < size) {
-                    rotten = null; 
-                    if (Math.random() < 0.5) {
-                        p2_isPoisoned = true; p2_poisonEnd = Date.now() + 6500;
-                        p2_curSpeed = baseSpeed * 0.5; resetVelocityP2();
-                    } else {
-                        p2_score += 50; document.getElementById('p2ScoreVal').innerText = p2_score; 
-                        document.getElementById('luckyText').innerText = "P2: +50 PONTOS!";
-                        luckyAlert.style.display = "flex";
-                        clearTimeout(luckyTimerTimeout); luckyTimerTimeout = setTimeout(() => { luckyAlert.style.display = "none"; }, 2000);
-                        checkVictory(); 
-                    }
-                }
-            }
-        }
-
-        function drawScene() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            ctx.font = isMobile ? "16px Arial" : "24px Arial"; 
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            foods.forEach(f => ctx.fillText("🍎", f.x, f.y));
-            
-            if (gameMode === 'normal' || gameMode === 'multiplayer') {
-                if(mushroom) ctx.fillText("🍄", mushroom.x, mushroom.y);
-                if(rotten) ctx.fillText("🍏", rotten.x, rotten.y);
-            }
-
-            if(!started) { 
-                if (startScreen.style.display !== "none" || deviceScreen.style.display !== "none") return;
-
-                ctx.fillStyle = snakeOutlineColor;
-                ctx.beginPath(); ctx.arc(x, y, (size/2) + 2.5, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = snakeColor; 
-                ctx.beginPath(); ctx.arc(x, y, size/2, 0, Math.PI * 2); ctx.fill();
-                
-                if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                    ctx.fillStyle = p2_snakeOutlineColor; 
-                    ctx.beginPath(); ctx.arc(p2_x, p2_y, (size/2) + 2.5, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = p2_snakeColor; 
-                    ctx.beginPath(); ctx.arc(p2_x, p2_y, size/2, 0, Math.PI * 2); ctx.fill();
-                }
-                return; 
-            }
-
-            let t1 = gameMode === 'arena' ? size + (snakeLen - 5) * 0.6 : size;
-            let t2 = gameMode === 'arena' ? size + (p2_snakeLen - 5) * 0.6 : size;
-            let radius1 = t1 / 2;
-            let radius2 = t2 / 2;
-
-            let points = [];
-            for (let i = 0; i < snakeLen; i++) {
-                let idx = i * spacing; if (idx >= path.length) idx = path.length - 1; points.push(path[idx]);
-            }
-            let isInvincible = trip || (gameMode === 'infinite' && passives.chaos > Date.now()); 
-
-            if (!isInvincible) {
-                ctx.beginPath(); ctx.lineWidth = t1 + 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                ctx.strokeStyle = isPoisoned ? "#022c22" : snakeOutlineColor;
-                for (let i = 0; i < points.length; i++) { if (i === 0) ctx.moveTo(points[i].x, points[i].y); else ctx.lineTo(points[i].x, points[i].y); }
-                ctx.stroke();
-
-                ctx.beginPath(); ctx.lineWidth = t1; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                ctx.strokeStyle = isPoisoned ? "#84cc16" : snakeColor;
-                for (let i = 0; i < points.length; i++) { if (i === 0) ctx.moveTo(points[i].x, points[i].y); else ctx.lineTo(points[i].x, points[i].y); }
-                ctx.stroke();
-            } else {
-                for (let i = 0; i < points.length - 1; i++) {
-                    let p1 = points[i]; let p2 = points[i+1];
-                    if (Math.hypot(p1.x - p2.x, p1.y - p2.y) > t1 * 2) continue;
-                    ctx.beginPath(); ctx.lineWidth = t1 + 5; ctx.lineCap = "round"; ctx.strokeStyle = snakeOutlineColor;
-                    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                }
-                for (let i = 0; i < points.length - 1; i++) {
-                    let p1 = points[i]; let p2 = points[i+1];
-                    if (Math.hypot(p1.x - p2.x, p1.y - p2.y) > t1 * 2) continue;
-                    ctx.beginPath(); ctx.lineWidth = t1; ctx.lineCap = "round";
-                    if (trip) { ctx.strokeStyle = `hsl(${(Date.now() / 3 + i * 10) % 360}, 100%, 50%)`; } else { ctx.strokeStyle = snakeColor; }
-                    ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                }
-            }
-
-            if (points.length > 0) {
-                let head = points[0]; let angle = Math.atan2(vy, vx); if (vx === 0 && vy === 0) angle = 0; 
-                let eyeOffsetAngle = 0.55; let eyeDist = radius1 * 0.5; let eyeRadius = radius1 * 0.28; let pupilRadius = eyeRadius * 0.5;
-                let eyes = [eyeOffsetAngle, -eyeOffsetAngle];
-                eyes.forEach(offset => {
-                    let ex = head.x + Math.cos(angle + offset) * eyeDist; let ey = head.y + Math.sin(angle + offset) * eyeDist;
-                    ctx.beginPath(); ctx.fillStyle = isPoisoned ? "#022c22" : snakeOutlineColor; ctx.arc(ex, ey, eyeRadius + 1, 0, Math.PI * 2); ctx.fill();
-                    ctx.beginPath(); ctx.fillStyle = "#ffffff"; ctx.arc(ex, ey, eyeRadius, 0, Math.PI * 2); ctx.fill();
-                    ctx.beginPath(); ctx.fillStyle = "#000000";
-                    let px = ex + Math.cos(angle) * (eyeRadius * 0.3); let py = ey + Math.sin(angle) * (eyeRadius * 0.3);
-                    ctx.arc(px, py, pupilRadius, 0, Math.PI * 2); ctx.fill();
-                });
-            }
-
-            if (gameMode !== 'multiplayer' && gameMode !== 'arena') {
-                for (let i = 24; i < path.length; i += 2) {
-                    if (!isInvincible && Math.hypot(x - path[i].x, y - path[i].y) < size/2 && !isScaring) { 
-                        triggerGameOver(); 
-                        break; 
-                    }
-                }
-            }
-
-            if (gameMode === 'multiplayer' || gameMode === 'arena') {
-                let p2_points = [];
-                for (let i = 0; i < p2_snakeLen; i++) {
-                    let idx = i * spacing; if (idx >= p2_path.length) idx = p2_path.length - 1; p2_points.push(p2_path[idx]);
-                }
-                
-                if (!p2_trip) {
-                    ctx.beginPath(); ctx.lineWidth = t2 + 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    ctx.strokeStyle = p2_isPoisoned ? p2_snakeOutlineColor : p2_snakeOutlineColor; 
-                    for (let i = 0; i < p2_points.length; i++) { if (i === 0) ctx.moveTo(p2_points[i].x, p2_points[i].y); else ctx.lineTo(p2_points[i].x, p2_points[i].y); }
-                    ctx.stroke();
-
-                    ctx.beginPath(); ctx.lineWidth = t2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    ctx.strokeStyle = p2_isPoisoned ? shadeColor(p2_snakeColor, 0.5) : p2_snakeColor; 
-                    for (let i = 0; i < p2_points.length; i++) { if (i === 0) ctx.moveTo(p2_points[i].x, p2_points[i].y); else ctx.lineTo(p2_points[i].x, p2_points[i].y); }
-                    ctx.stroke();
-                } else {
-                    for (let i = 0; i < p2_points.length - 1; i++) {
-                        let p1 = p2_points[i]; let p2 = p2_points[i+1];
-                        if (Math.hypot(p1.x - p2.x, p1.y - p2.y) > t2 * 2) continue;
-                        ctx.beginPath(); ctx.lineWidth = t2 + 5; ctx.lineCap = "round"; ctx.strokeStyle = p2_snakeOutlineColor;
-                        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                    }
-                    for (let i = 0; i < p2_points.length - 1; i++) {
-                        let p1 = p2_points[i]; let p2 = p2_points[i+1];
-                        if (Math.hypot(p1.x - p2.x, p1.y - p2.y) > t2 * 2) continue;
-                        ctx.beginPath(); ctx.lineWidth = t2; ctx.lineCap = "round";
-                        ctx.strokeStyle = `hsl(${(Date.now() / 3 + i * 10) % 360}, 100%, 50%)`;
-                        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-                    }
-                }
-
-                if (p2_points.length > 0) {
-                    let head = p2_points[0]; let angle = Math.atan2(p2_vy, p2_vx); if (p2_vx === 0 && p2_vy === 0) angle = 0; 
-                    let eyeOffsetAngle = 0.55; let eyeDist = radius2 * 0.5; let eyeRadius = radius2 * 0.28; let pupilRadius = eyeRadius * 0.5;
-                    let eyes = [eyeOffsetAngle, -eyeOffsetAngle];
-                    eyes.forEach(offset => {
-                        let ex = head.x + Math.cos(angle + offset) * eyeDist; let ey = head.y + Math.sin(angle + offset) * eyeDist;
-                        ctx.beginPath(); ctx.fillStyle = p2_isPoisoned ? p2_snakeOutlineColor : p2_snakeOutlineColor; ctx.arc(ex, ey, eyeRadius + 1, 0, Math.PI * 2); ctx.fill();
-                        ctx.beginPath(); ctx.fillStyle = "#ffffff"; ctx.arc(ex, ey, eyeRadius, 0, Math.PI * 2); ctx.fill();
-                        ctx.beginPath(); ctx.fillStyle = "#000000";
-                        let px = ex + Math.cos(angle) * (eyeRadius * 0.3); let py = ey + Math.sin(angle) * (eyeRadius * 0.3);
-                        ctx.arc(px, py, pupilRadius, 0, Math.PI * 2); ctx.fill();
-                    });
-                }
-            }
-
-            if (isDark && gameMode === 'infinite') {
-                let grd = ctx.createRadialGradient(x, y, size * 1.5, x, y, size * 8);
-                grd.addColorStop(0, "rgba(0, 0, 0, 0)"); 
-                grd.addColorStop(1, "rgba(0, 0, 0, 0.98)"); 
-                ctx.fillStyle = grd;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-            }
-        }
-
-        function triggerSusto() {
-            isScaring = true; scaryOverlay.style.display = "block"; bgMusic.pause(); 
-            scareSound.currentTime = 0; scareSound.play().catch(e => console.log("Erro no som do susto"));
-            setTimeout(() => { 
-                scaryOverlay.style.display = "none"; isScaring = false;
-                if(!over && !isMusicPausedManually) bgMusic.play(); 
-            }, 4000); 
-        }
-
-        function resetVelocity() {
-            if(vx > 0) vx = curSpeed; else if(vx < 0) vx = -curSpeed;
-            if(vy > 0) vy = curSpeed; else if(vy < 0) vy = -curSpeed;
-        }
-
-        function resetVelocityP2() {
-            if(p2_vx > 0) p2_vx = p2_curSpeed; else if(p2_vx < 0) p2_vx = -p2_curSpeed;
-            if(p2_vy > 0) p2_vy = p2_curSpeed; else if(p2_vy < 0) p2_vy = -p2_curSpeed;
-        }
-
-        function triggerGameOver() {
-            over = true; 
-            started = false;
-            clearInterval(mTimer); 
-            clearInterval(rTimer); 
-            clearPassiveTimers(); 
-            bgMusic.pause();
-
-            saveGlobalScore(score);
-
-            finalScore.innerText = score;
-            finalTime.innerText = format(Date.now() - startMatch);
-            gameOverModal.style.display = "block";
-         }
-
-        function restartGame(goToMenu = false) {
-            gameOverModal.style.display = "none"; victoryModal.style.display = "none";
-            over = false; started = false;
-            
-            score = 0; scoreDisplay.innerText = "0";
-            p2_score = 0; document.getElementById('p2ScoreVal').innerText = "0";
-
-            timeDisplay.innerText = "00:00"; startMatch = null;
-            
-            initSnake(); mushroom = null; rotten = null;
-            
-            clearInterval(mTimer); clearInterval(rTimer); clearPassiveTimers();
-            mTimer = null; rTimer = null;
-            
-            for (let key in passives) passives[key] = 0;
-            isPassiveActive = false;
-            isReversed = false; isDark = false;
-            passiveAlert.style.display = "none";
-
-            trip = false; tripEnd = 0; magicAlert.style.display = "none";
-            isPoisoned = false; poisonEnd = 0; poisonAlert.style.display = "none";
-            canvas.classList.remove("poisoned-canvas");
-
-            p2_trip = false; p2_tripEnd = 0; p2_isPoisoned = false; p2_poisonEnd = 0;
-            
-            isScaring = false; scaryOverlay.style.display = "none";
-            bgMusic.pause(); bgMusic.currentTime = 0;
-            
-            if (goToMenu) {
-                const group = document.querySelector('.selectors-group');
-                if (musicToggleBtn.parentNode !== group) {
-                    group.appendChild(musicToggleBtn);
-                }
-                
-                document.getElementById("hudOverlay").style.display = "none";
-                document.getElementById("arenaContainer").style.display = "none";
-                startScreen.style.display = "flex"; startScreen.style.opacity = 1;
-                startMsg.style.display = "block"; mobileControls.style.display = "none"; 
-                loadLeaderboard(); 
-            } else {
-                iniciarJogoCompleto(gameMode);
-            }
-            requestAnimationFrame(gameLoop);
-        }
-
-        const pNotesBtn = document.getElementById("patchNotesBtn");
-        const pNotesModal = document.getElementById("patchNotesModal");
-
-        if (pNotesBtn && pNotesModal) {
-            pNotesBtn.addEventListener("click", () => {
-                if (pNotesModal.style.display === "flex") {
-                    pNotesModal.style.display = "none";
-                    pNotesBtn.classList.remove("active");
-                    pNotesBtn.innerHTML = '<i class="fa-solid fa-scroll"></i> Patch Notes';
-                } else {
-                    pNotesModal.style.display = "flex";
-                    pNotesBtn.classList.add("active");
-                    pNotesBtn.innerHTML = '<i class="fa-solid fa-xmark"></i> Fechar Notes';
-                }
-            });
-        }
-
-        setTimeout(() => {
-            const updateMarquee = document.querySelector('.update-marquee');
-            if (updateMarquee) updateMarquee.style.display = 'none';
-        }, 16000);
-
-        requestAnimationFrame(gameLoop);
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
