@@ -232,28 +232,62 @@ function renderTitles() {
 
 // === SISTEMA DE SKINS E INVENTÁRIO ===
 const allSkins = [
-    { id: 'classic', name: 'Clássica', icon: '🐍', rarityColor: '#94a3b8', skinColor: '#10b981' },
-    { id: 'preto', name: 'Preto', icon: '⚫', rarityColor: '#94a3b8', skinColor: '#000000' },
-    { id: 'marrom', name: 'Marrom', icon: '🟤', rarityColor: '#94a3b8', skinColor: '#78350f' },
-    { id: 'azul', name: 'Azul', icon: '🔵', rarityColor: '#94a3b8', skinColor: '#3b82f6' },
-    { id: 'rosa', name: 'Rosa', icon: '🩷', rarityColor: '#94a3b8', skinColor: '#ec4899' },
-    { id: 'amarelo', name: 'Amarelo', icon: '🟡', rarityColor: '#94a3b8', skinColor: '#eab308' },
-    { id: 'laranja', name: 'Laranja', icon: '🟠', rarityColor: '#94a3b8', skinColor: '#f97316' },
-    { id: 'santa', name: 'Papai Noel', icon: '🎅', rarityColor: '#38bdf8', skinColor: '#ef4444' },
-    { id: 'brasil', name: 'Brasil', icon: '🇧🇷', rarityColor: '#38bdf8', skinColor: '#22c55e' },
-    { id: 'alemanha', name: 'Alemanha', icon: '🇩🇪', rarityColor: '#38bdf8', skinColor: '#000000' },
-    { id: 'galaxia', name: 'Galáxia', icon: '🌌', rarityColor: '#38bdf8', skinColor: '#2e1065' },
-    { id: 'roxa', name: 'Roxa', icon: '🟣', rarityColor: '#a855f7', skinColor: '#a855f7' },
-    { id: 'morango', name: 'Morango', icon: '🍓', rarityColor: '#a855f7', skinColor: '#ef4444' },
-    { id: 'robo', name: 'Robô', icon: '🤖', rarityColor: '#a855f7', skinColor: '#94a3b8' },
-    { id: 'lava', name: 'Lava', icon: '🌋', rarityColor: '#a855f7', skinColor: '#ea580c' },
-    { id: 'alien', name: 'Alien', icon: '👽', rarityColor: '#fbbf24', skinColor: '#84cc16' },
-    { id: 'radioativa', name: 'Radioativa', icon: '☢️', rarityColor: '#fbbf24', skinColor: '#000000' },
-    { id: 'fantasma', name: 'Fantasma', icon: '👻', rarityColor: '#fbbf24', skinColor: '#f8fafc' },
-    { id: 'ouro', name: 'Ouro Puro', icon: '✨', rarityColor: '#fbbf24', skinColor: '#facc15' },
-    { id: 'glitch', name: 'Glitch', icon: '👾', rarityColor: '#000000', skinColor: '#000000', isSecret: true },
-    { id: 'arcoiris', name: 'Arco-íris', icon: '🌈', rarityColor: '#000000', skinColor: '#ef4444', isSecret: true } 
+    { id: 'classic',    name: 'Clássica',   rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#10b981' },
+    { id: 'preto',      name: 'Preto',      rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#171717' },
+    { id: 'marrom',     name: 'Marrom',     rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#78350f' },
+    { id: 'azul',       name: 'Azul',       rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#3b82f6' },
+    { id: 'rosa',       name: 'Rosa',       rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#ec4899' },
+    { id: 'amarelo',    name: 'Amarelo',    rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#eab308' },
+    { id: 'laranja',    name: 'Laranja',    rarity: 'Comum',    rarityColor: '#94a3b8', skinColor: '#f97316' },
+    { id: 'santa',      name: 'Papai Noel', rarity: 'Rara',     rarityColor: '#38bdf8', skinColor: '#ef4444' },
+    { id: 'brasil',     name: 'Brasil',     rarity: 'Rara',     rarityColor: '#38bdf8', skinColor: '#22c55e' },
+    { id: 'alemanha',   name: 'Alemanha',   rarity: 'Rara',     rarityColor: '#38bdf8', skinColor: '#000000' },
+    { id: 'galaxia',    name: 'Galáxia',    rarity: 'Rara',     rarityColor: '#38bdf8', skinColor: '#2e1065' },
+    { id: 'roxa',       name: 'Roxa',       rarity: 'Épica',    rarityColor: '#a855f7', skinColor: '#a855f7' },
+    { id: 'morango',    name: 'Morango',    rarity: 'Épica',    rarityColor: '#a855f7', skinColor: '#ef4444' },
+    { id: 'robo',       name: 'Robô',       rarity: 'Épica',    rarityColor: '#a855f7', skinColor: '#94a3b8' },
+    { id: 'lava',       name: 'Lava',       rarity: 'Épica',    rarityColor: '#a855f7', skinColor: '#ea580c' },
+    { id: 'alien',      name: 'Alien',      rarity: 'Lendária', rarityColor: '#fbbf24', skinColor: '#84cc16' },
+    { id: 'radioativa', name: 'Radioativa', rarity: 'Lendária', rarityColor: '#fbbf24', skinColor: '#111827' },
+    { id: 'fantasma',   name: 'Fantasma',   rarity: 'Lendária', rarityColor: '#fbbf24', skinColor: '#f8fafc' },
+    { id: 'ouro',       name: 'Ouro Puro',  rarity: 'Lendária', rarityColor: '#fbbf24', skinColor: '#facc15' },
+    { id: 'glitch',     name: 'Glitch',     rarity: 'Secreta',  rarityColor: '#ef4444', skinColor: '#06b6d4', isSecret: true },
+    { id: 'arcoiris',   name: 'Arco-íris',  rarity: 'Secreta',  rarityColor: '#ef4444', skinColor: '#a855f7', isSecret: true }
 ];
+
+function getSkinBadgeSVG(skin) {
+    const id = skin.id;
+    let c1 = skin.skinColor, c2 = skin.skinColor, c3 = skin.skinColor;
+    let stroke = '#0f172a', extra = '', eyeColor = '#ffffff', pupilColor = '#000000';
+
+    if (id === 'brasil') { c1 = '#22c55e'; c2 = '#eab308'; c3 = '#3b82f6'; }
+    else if (id === 'alemanha') { c1 = '#171717'; c2 = '#ef4444'; c3 = '#eab308'; }
+    else if (id === 'radioativa') { c1 = '#111827'; c2 = '#111827'; c3 = '#111827'; stroke = '#39ff14'; eyeColor = '#39ff14'; }
+    else if (id === 'ouro') { c1 = '#fde047'; c2 = '#facc15'; c3 = '#ca8a04'; stroke = '#fef08a'; extra = `<polygon points="24,4 28,11 33,6 31,14 17,14 15,6 20,11" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>`; }
+    else if (id === 'lava') { c1 = '#f97316'; c2 = '#ef4444'; c3 = '#991b1b'; stroke = '#fed7aa'; }
+    else if (id === 'galaxia') { c1 = '#312e81'; c2 = '#1e1b4b'; c3 = '#4c1d95'; stroke = '#8b5cf6'; extra = `<circle cx="15" cy="30" r="1.3" fill="#fff"/><circle cx="24" cy="36" r="1.5" fill="#38bdf8"/><circle cx="33" cy="27" r="1.2" fill="#fff"/>`; }
+    else if (id === 'morango') { c1 = '#ef4444'; c2 = '#dc2626'; c3 = '#b91c1c'; extra = `<polygon points="18,12 24,16 30,12 27,8 21,8" fill="#22c55e"/><circle cx="16" cy="29" r="1" fill="#facc15"/><circle cx="24" cy="35" r="1" fill="#facc15"/><circle cx="32" cy="29" r="1" fill="#facc15"/>`; }
+    else if (id === 'santa') { c1 = '#ef4444'; c2 = '#dc2626'; c3 = '#ffffff'; extra = `<polygon points="17,14 25,4 32,14" fill="#ef4444"/><rect x="16" y="13" width="16" height="3.5" rx="2" fill="#fff"/><circle cx="25" cy="4" r="2.3" fill="#fff"/>`; }
+    else if (id === 'robo') { c1 = '#94a3b8'; c2 = '#64748b'; c3 = '#475569'; stroke = '#1e293b'; eyeColor = '#38bdf8'; pupilColor = '#0284c7'; extra = `<line x1="24" y1="6" x2="24" y2="12" stroke="#94a3b8" stroke-width="2"/><circle cx="24" cy="5" r="2" fill="#ef4444"/>`; }
+    else if (id === 'alien') { c1 = '#84cc16'; c2 = '#65a30d'; c3 = '#4d7c0f'; stroke = '#bef264'; eyeColor = '#000000'; pupilColor = '#84cc16'; }
+    else if (id === 'fantasma') { c1 = '#f8fafc'; c2 = '#e2e8f0'; c3 = '#cbd5e1'; stroke = '#ffffff'; eyeColor = '#0f172a'; pupilColor = '#0f172a'; }
+    else if (id === 'preto') { c1 = '#1f2937'; c2 = '#111827'; c3 = '#030712'; stroke = '#6b7280'; }
+    else if (id === 'glitch') { c1 = '#06b6d4'; c2 = '#ef4444'; c3 = '#facc15'; stroke = '#ffffff'; eyeColor = '#06b6d4'; pupilColor = '#ef4444'; }
+    else if (id === 'arcoiris') { c1 = '#ef4444'; c2 = '#22c55e'; c3 = '#3b82f6'; stroke = '#facc15'; }
+
+    return `
+    <svg viewBox="0 0 48 48" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="15" cy="31" r="7.5" fill="${c3}" stroke="${stroke}" stroke-width="1.8"/>
+        <circle cx="24" cy="34" r="8" fill="${c2}" stroke="${stroke}" stroke-width="1.8"/>
+        <circle cx="33" cy="29" r="7.5" fill="${c2}" stroke="${stroke}" stroke-width="1.8"/>
+        <circle cx="24" cy="20" r="10.5" fill="${c1}" stroke="${stroke}" stroke-width="2"/>
+        <circle cx="20" cy="18.5" r="2.6" fill="${eyeColor}"/>
+        <circle cx="28" cy="18.5" r="2.6" fill="${eyeColor}"/>
+        <circle cx="20.4" cy="18.5" r="1.2" fill="${pupilColor}"/>
+        <circle cx="28.4" cy="18.5" r="1.2" fill="${pupilColor}"/>
+        ${extra}
+    </svg>`;
+}
 
 let unlockedSkins = ['classic'];
 try { let savedSkins = JSON.parse(localStorage.getItem('snakeUnlockedSkins')); if (Array.isArray(savedSkins)) unlockedSkins = savedSkins; } catch (e) {}
@@ -281,7 +315,6 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.onclick = () => changeLeaderboardView('boss'); lbTabs.appendChild(btn);
     }
     
-    // ALTERAÇÃO: Títulos agora abre o Modal Central
     const tBtn = document.getElementById('titlesBtn');
     if (tBtn) {
         tBtn.onclick = () => {
@@ -300,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     document.getElementById("storeBtn").onclick = () => { 
         if (!authUser) return showCustomAlert("Crie uma conta para acessar a Loja!", false);
-        document.getElementById("storeModal").style.display = "flex"; updateCoinsDisplay(); 
+        document.getElementById("storeModal").style.display = "flex"; updateCoinsDisplay(); initGachaPreview();
     };
 
     loadLeaderboard(); renderInventory(); updateCoinsDisplay(); 
@@ -398,7 +431,7 @@ function syncDataToCloud() {
 
 // === PLACAR E LEADERBOARD ===
 function saveGlobalScore(finalScore) {
-    if (!authUser) return; // MODO CONVIDADO
+    if (!authUser) return;
     if (gameMode !== 'infinite') return; 
     
     let playerName = authUser.displayName || "Anônimo";
@@ -415,7 +448,7 @@ function saveGlobalScore(finalScore) {
 }
 
 function saveBossScore(timeInMs) {
-    if (!authUser) return; // MODO CONVIDADO
+    if (!authUser) return;
     if (gameMode !== 'boss') return;
     let name = authUser.displayName || "Anônimo";
     database.ref('leaderboard_boss/' + authUser.uid).set({ name: name, time: timeInMs, timestamp: Date.now() });
@@ -481,16 +514,28 @@ function updateCoinsDisplay() { document.getElementById('coinCount').innerText =
 
 let pendingEquipSkin = null;
 function renderInventory() {
-    const grid = document.getElementById('inventoryGrid'); grid.innerHTML = '';
+    const grid = document.getElementById('inventoryGrid');
+    grid.innerHTML = '';
     unlockedSkins.forEach(skinId => {
-        let skinData = allSkins.find(s => s.id === skinId); if(!skinData) return;
-        let div = document.createElement('div'); let isP1 = currentSkin === skinId, isP2 = p2_currentSkin === skinId;
-        div.className = `skin-card ${isP1 || isP2 ? 'active' : ''}`; div.onclick = () => equipSkin(skinId);
-        let bgCor = skinId === 'classic' ? '#10b981' : skinData.skinColor;
-        let borderColor = skinId === 'classic' ? shadeColor(bgCor, 0.5) : skinData.rarityColor;
-        let rarityLabel = skinData.rarityColor === '#000000' ? "<br><span style='color:#ef4444; font-size:10px;'>[SECRETA]</span>" : "";
-        let statusText = (isP1 && isP2) ? "P1 & P2" : isP1 ? "Player 1" : isP2 ? "Player 2" : "Equipar";
-        div.innerHTML = `<div class="skin-preview" style="background: ${bgCor}; border-color: ${borderColor}; font-size: 28px; line-height: 1;">${skinId !== 'classic' ? skinData.icon : '🐍'}</div><div class="skin-name">${skinData.name} ${rarityLabel}</div><div class="skin-status">${statusText}</div>`;
+        let skinData = allSkins.find(s => s.id === skinId);
+        if (!skinData) return;
+        let div = document.createElement('div');
+        let isP1 = currentSkin === skinId, isP2 = p2_currentSkin === skinId;
+        div.className = `skin-card ${isP1 || isP2 ? 'active' : ''}`;
+        div.style.borderColor = (isP1 || isP2) ? '#10b981' : skinData.rarityColor;
+        div.onclick = () => equipSkin(skinId);
+
+        let statusText = (isP1 && isP2) ? "Equipado (P1 & P2)" : isP1 ? "Equipado (P1)" : isP2 ? "Equipado (P2)" : "Clique p/ Equipar";
+        div.innerHTML = `
+            <div class="skin-preview" style="border-color: ${skinData.rarityColor};">
+                ${getSkinBadgeSVG(skinData)}
+            </div>
+            <div class="skin-name">${skinData.name}</div>
+            <span class="skin-rarity-tag" style="color: ${skinData.rarityColor}; border: 1px solid ${skinData.rarityColor}55;">
+                ${skinData.rarity}
+            </span>
+            <div class="skin-status">${statusText}</div>
+        `;
         grid.appendChild(div);
     });
 }
@@ -513,41 +558,101 @@ function confirmEquip(player) {
     syncDataToCloud(); renderInventory(); closeEquipModal();
 }
 
-function rollGacha() {
-    if (coins < 500) { showCustomAlert("Coins insuficientes!", false); return; }
-    if (isRolling) return; isRolling = true; coins -= 500; syncDataToCloud(); updateCoinsDisplay();
-    document.getElementById('rollBtn').disabled = true;
-    
-    gachaSound.currentTime = 0; gachaSound.play().catch(e => console.log(e));
+function initGachaPreview() {
+    const track = document.getElementById('gachaTrack');
+    if (!track || track.children.length > 0) return;
+    const previewList = [...allSkins].sort(() => Math.random() - 0.5).slice(0, 12);
+    previewList.forEach(skin => {
+        track.appendChild(createGachaCard(skin));
+    });
+}
 
-    const track = document.getElementById('gachaTrack'); track.innerHTML = ''; track.style.transition = 'none'; track.style.transform = 'translateX(0px)';
-    const totalItems = 60; const winningIndex = 50; let winner; let rand = Math.random();
-    
-    let chanceSecreta = (currentTitle === 'afortunado') ? 0.10 : 0.05;
-
-    if (rand < chanceSecreta) { let secretSkins = allSkins.filter(s => s.isSecret); winner = secretSkins[Math.floor(Math.random() * secretSkins.length)];
-    } else { let normalSkins = allSkins.filter(s => !s.isSecret); winner = normalSkins[Math.floor(Math.random() * normalSkins.length)]; }
-    
-    for(let i=0; i<totalItems; i++) {
-        let itemSkin = (i === winningIndex) ? winner : allSkins[Math.floor(Math.random() * allSkins.length)];
-        let div = document.createElement('div'); div.className = 'gacha-item-box'; div.style.borderColor = itemSkin.rarityColor;
-        div.innerHTML = `<div style="font-size: 38px; line-height: 1;">${itemSkin.icon}</div><div style="font-size: 11px; font-family:'Poppins'; color:#fff; position:absolute; bottom:5px; text-transform:uppercase; text-align:center; width:100%;">${itemSkin.name}</div>`;
-        if (itemSkin.rarityColor === '#000000') { div.style.boxShadow = '0 0 15px #ef4444'; div.style.borderWidth = '4px'; }
-        track.appendChild(div);
+function createGachaCard(skin) {
+    const div = document.createElement('div');
+    div.className = 'gacha-item-box';
+    div.dataset.skinId = skin.id;
+    div.style.borderColor = skin.rarityColor;
+    if (skin.isSecret) {
+        div.style.boxShadow = '0 0 16px rgba(239, 68, 68, 0.65)';
     }
-    track.offsetWidth; 
-    let containerWidth = document.querySelector('.gacha-window').offsetWidth;
-    let stopPos = (winningIndex * 110) + 50 - (containerWidth / 2); stopPos += (Math.random() * 60) - 30; 
-    track.style.transition = 'transform 6.5s cubic-bezier(0.15, 0.1, 0.1, 1)'; track.style.transform = `translateX(-${stopPos}px)`;
+    div.innerHTML = `
+        <span class="gacha-item-rarity" style="color: ${skin.rarityColor};">${skin.rarity}</span>
+        <div class="gacha-item-icon">${getSkinBadgeSVG(skin)}</div>
+        <div class="gacha-item-name" title="${skin.name}">${skin.name}</div>
+    `;
+    return div;
+}
+
+function rollGacha() {
+    if (coins < 500) { showCustomAlert("Coins insuficientes! (Precisa de 500)", false); return; }
+    if (isRolling) return;
+    isRolling = true;
+    coins -= 500;
+    syncDataToCloud();
+    updateCoinsDisplay();
+    document.getElementById('rollBtn').disabled = true;
+
+    gachaSound.currentTime = 0;
+    gachaSound.play().catch(() => {});
+
+    const track = document.getElementById('gachaTrack');
+    const windowEl = document.querySelector('.gacha-window');
+    track.innerHTML = '';
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+
+    const totalItems = 60;
+    const winningIndex = 50;
+    const rand = Math.random();
+    const chanceSecreta = (currentTitle === 'afortunado') ? 0.10 : 0.05;
+
+    let winner;
+    if (rand < chanceSecreta) {
+        const secretSkins = allSkins.filter(s => s.isSecret);
+        winner = secretSkins[Math.floor(Math.random() * secretSkins.length)];
+    } else {
+        const normalSkins = allSkins.filter(s => !s.isSecret);
+        winner = normalSkins[Math.floor(Math.random() * normalSkins.length)];
+    }
+
+    for (let i = 0; i < totalItems; i++) {
+        const itemSkin = (i === winningIndex)
+            ? winner
+            : allSkins[Math.floor(Math.random() * allSkins.length)];
+        track.appendChild(createGachaCard(itemSkin));
+    }
+
+    track.offsetWidth;
+
+    const firstBox = track.children[0];
+    const boxWidth = firstBox ? firstBox.offsetWidth : 104;
+    const style = getComputedStyle(track);
+    const gap = parseFloat(style.gap) || 10;
+    const padLeft = parseFloat(style.paddingLeft) || 8;
+    const step = boxWidth + gap;
+
+    const containerCenter = windowEl.offsetWidth / 2;
+    const winningCenter = padLeft + (winningIndex * step) + (boxWidth / 2);
+    const stopPos = Math.max(0, winningCenter - containerCenter);
+
+    track.style.transition = 'transform 6.5s cubic-bezier(0.12, 0.85, 0.22, 1)';
+    track.style.transform = `translateX(-${stopPos}px)`;
 
     setTimeout(() => {
-        gachaSound.pause(); isRolling = false; document.getElementById('rollBtn').disabled = false;
-        if (!unlockedSkins.includes(winner.id)) { 
-            unlockedSkins.push(winner.id); syncDataToCloud(); renderInventory(); 
-            showCustomAlert(`🎉 VOCÊ GANHOU: ${winner.name}!`, true);
-        } else { 
-            coins += 250; syncDataToCloud(); updateCoinsDisplay(); 
-            showCustomAlert(`♻️ Skin Repetida (${winner.name}). Recebeu 250 Coins de volta!`, false); 
+        gachaSound.pause();
+        isRolling = false;
+        document.getElementById('rollBtn').disabled = false;
+
+        if (!unlockedSkins.includes(winner.id)) {
+            unlockedSkins.push(winner.id);
+            syncDataToCloud();
+            renderInventory();
+            showCustomAlert(`🎉 VOCÊ GANHOU: ${winner.name} (${winner.rarity})!`, true);
+        } else {
+            coins += 250;
+            syncDataToCloud();
+            updateCoinsDisplay();
+            showCustomAlert(`♻️ Skin Repetida (${winner.name}). +250 Coins de reembolso!`, false);
         }
     }, 6500);
 }
@@ -671,8 +776,7 @@ function handleInput(keyCode) {
 document.addEventListener("keydown", e => { if (document.activeElement === document.getElementById("playerNameInput") || document.activeElement === document.getElementById("promoInput") || document.activeElement.tagName === "INPUT") return; const validKeys = [27, 37, 38, 39, 40, 65, 68, 83, 87, 73, 74, 75, 76, 84, 79, 80]; if(validKeys.includes(e.keyCode)) e.preventDefault(); handleInput(e.keyCode); });
 
 function iniciarJogoCompleto(mode) {
-    const um = document.querySelector('.update-marquee');
-    if (um) um.style.display = 'none';
+    hideUpdateMarquee();
 
     // ALTERAÇÃO: Agora esconde o Modal de Títulos também caso inicie a partida
     const titlesModal = document.getElementById('titlesModal');
@@ -1422,8 +1526,7 @@ function restartGame(goToMenu = false) {
     document.getElementById('pauseBtn').style.display = 'none'; document.getElementById('turboBtn').style.display = 'none';
 
     if (goToMenu) {
-        const um = document.querySelector('.update-marquee');
-        if (um) um.style.display = '';
+        hideUpdateMarquee();
 
         const group = document.querySelector('.info-pills-row'); 
         if (group && musicToggleBtn.parentNode !== group) { group.appendChild(musicToggleBtn); }
@@ -1434,15 +1537,37 @@ function restartGame(goToMenu = false) {
     requestAnimationFrame(gameLoop);
 }
 
-document.getElementById("patchNotesBtn").onclick = () => { document.getElementById("patchNotesModal").style.display = "flex"; };
+document.getElementById("patchNotesBtn").onclick = () => { hideUpdateMarquee();  document.getElementById("patchNotesModal").style.display = "flex"; };
 document.getElementById("patchNotesModal").onclick = function(e) { if (e.target === this) this.style.display = "none"; };
 document.getElementById("inventoryBtn").onclick = () => { if (!authUser) return showCustomAlert("Crie uma conta para acessar as Skins!", false); document.getElementById("inventoryModal").style.display = "flex"; renderInventory(); };
 document.getElementById("closeInventoryBtn").onclick = () => { document.getElementById("inventoryModal").style.display = "none"; };
-document.getElementById("storeBtn").onclick = () => { if (!authUser) return showCustomAlert("Crie uma conta para acessar a Loja!", false); document.getElementById("storeModal").style.display = "flex"; updateCoinsDisplay(); };
+document.getElementById("storeBtn").onclick = () => { hideUpdateMarquee();  if (!authUser) return showCustomAlert("Crie uma conta para acessar a Loja!", false); document.getElementById("storeModal").style.display = "flex"; updateCoinsDisplay(); initGachaPreview(); };
 document.getElementById("closeStoreBtn").onclick = () => { document.getElementById("storeModal").style.display = "none"; };
 
 document.getElementById("aboutModal").onclick = function(e) { if (e.target === this) this.style.display = "none"; };
 document.getElementById("privacyModal").onclick = function(e) { if (e.target === this) this.style.display = "none"; };
 
-setTimeout(() => { const um = document.querySelector('.update-marquee'); if (um) um.style.display = 'none'; }, 16000);
+
+let marqueeAutoHideTimer = null;
+function hideUpdateMarquee() {
+    const um = document.querySelector('.update-marquee');
+    if (!um) return;
+    um.classList.add('marquee-hidden');
+    clearTimeout(marqueeAutoHideTimer);
+    setTimeout(() => {
+        if (um.classList.contains('marquee-hidden')) {
+            um.style.display = 'none';
+        }
+    }, 450);
+}
+function scheduleUpdateMarqueeLimit(ms = 12000) {
+    const um = document.querySelector('.update-marquee');
+    if (!um) return;
+    clearTimeout(marqueeAutoHideTimer);
+    marqueeAutoHideTimer = setTimeout(() => {
+        hideUpdateMarquee();
+    }, ms);
+}
+
+scheduleUpdateMarqueeLimit(12000);
 requestAnimationFrame(gameLoop);
