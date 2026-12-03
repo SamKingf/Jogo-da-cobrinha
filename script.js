@@ -185,48 +185,107 @@ function checkTitles() {
     if (newUnlock) syncDataToCloud();
 }
 
+function getTitleIcon(id) {
+    const icons = {
+        cacador: 'fa-crosshairs',
+        reicobra: 'fa-crown',
+        afortunado: 'fa-clover',
+        indomavel: 'fa-bolt',
+        betatester: 'fa-flask'
+    };
+    return icons[id] || 'fa-award';
+}
+
 function renderTitles() {
     const grid = document.getElementById('titlesGrid');
-    if (!grid) return; grid.innerHTML = '';
-    
-    let noneDiv = document.createElement('div');
-    let isNoneActive = currentTitle === '';
-    noneDiv.style.cssText = `padding: 10px; background: ${isNoneActive ? 'rgba(59, 130, 246, 0.2)' : 'rgba(30, 41, 59, 0.4)'}; border: 2px solid ${isNoneActive ? '#60a5fa' : '#334155'}; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.2s; margin-bottom: 8px;`;
-    noneDiv.innerHTML = `<h4 style="margin:0; color: #fff; font-size: 14px;">Sem Título</h4><p style="margin:2px 0 0 0; font-size: 11px; color: #cbd5e1;">Nenhum atributo ativo.</p>`;
-    noneDiv.onclick = () => { currentTitle = ''; syncDataToCloud(); renderTitles(); };
-    grid.appendChild(noneDiv);
+    const summaryLabel = document.getElementById('equippedTitleLabel');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    const activeObj = allTitles.find(x => x.id === currentTitle);
+    if (summaryLabel) {
+        summaryLabel.innerText = activeObj ? activeObj.name : 'Sem Título';
+    }
+
+    const isNoneActive = currentTitle === '';
+    const noneCard = document.createElement('div');
+    noneCard.className = `title-card-modern unlocked ${isNoneActive ? 'equipped' : ''}`;
+    noneCard.innerHTML = `
+        <div class="title-card-top">
+            <div class="title-card-identity">
+                <div class="title-icon-badge"><i class="fa-solid fa-user-slash"></i></div>
+                <div>
+                    <div class="title-name-row">
+                        <span class="title-name-text">Sem Título</span>
+                        <span class="title-effect-badge" style="background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.25);">Padrão</span>
+                    </div>
+                    <div class="title-desc-text">Jogue sem modificadores extras de título.</div>
+                </div>
+            </div>
+            <button type="button" class="title-action-btn ${isNoneActive ? 'is-equipped' : ''}">
+                ${isNoneActive ? '<i class="fa-solid fa-check"></i> Equipado' : 'Equipar'}
+            </button>
+        </div>
+    `;
+    noneCard.onclick = () => {
+        currentTitle = '';
+        syncDataToCloud();
+        renderTitles();
+    };
+    grid.appendChild(noneCard);
 
     allTitles.forEach(t => {
-        let isUnlocked = unlockedTitles.includes(t.id);
-        if (t.isSecret && !isUnlocked) return; 
-        
-        let isActive = currentTitle === t.id;
-        let currentVal = Math.min(t.current(), t.max);
-        let percent = (currentVal / t.max) * 100;
-        
-        let div = document.createElement('div');
-        div.style.cssText = `padding: 10px; background: ${isActive ? 'rgba(16, 185, 129, 0.2)' : (isUnlocked ? 'rgba(30, 41, 59, 0.6)' : 'rgba(15, 23, 42, 0.8)')}; border: 2px solid ${isActive ? '#34d399' : (isUnlocked ? '#475569' : '#334155')}; border-radius: 8px; cursor: ${isUnlocked ? 'pointer' : 'not-allowed'}; text-align: left; opacity: ${isUnlocked ? '1' : '0.5'}; transition: 0.2s; margin-bottom: 8px;`;
-        
-        let progressHTML = `
-            <div style="background: rgba(0,0,0,0.5); border-radius: 4px; height: 10px; width: 100%; margin-top: 8px; overflow: hidden; border: 1px solid #334155;">
-                <div style="background: ${isUnlocked ? '#10b981' : '#3b82f6'}; width: ${percent}%; height: 100%; transition: width 0.3s;"></div>
+        const isUnlocked = unlockedTitles.includes(t.id);
+        if (t.isSecret && !isUnlocked) return;
+
+        const isActive = currentTitle === t.id;
+        const currentVal = Math.min(t.current(), t.max);
+        const percent = Math.max(0, Math.min(100, (currentVal / t.max) * 100));
+        const barGradient = isActive
+            ? 'linear-gradient(90deg, #10b981, #34d399)'
+            : (isUnlocked ? 'linear-gradient(90deg, #a855f7, #ec4899)' : 'linear-gradient(90deg, #3b82f6, #6366f1)');
+
+        const card = document.createElement('div');
+        card.className = `title-card-modern ${isUnlocked ? 'unlocked' : 'locked'} ${isActive ? 'equipped' : ''}`;
+        card.innerHTML = `
+            <div class="title-card-top">
+                <div class="title-card-identity">
+                    <div class="title-icon-badge">
+                        <i class="fa-solid ${isUnlocked ? getTitleIcon(t.id) : 'fa-lock'}"></i>
+                    </div>
+                    <div>
+                        <div class="title-name-row">
+                            <span class="title-name-text">${t.name}</span>
+                            <span class="title-effect-badge">${t.desc}</span>
+                        </div>
+                        <div class="title-desc-text">
+                            ${isUnlocked ? '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> Desbloqueado' : `<i class="fa-solid fa-bullseye" style="color:#f59e0b;"></i> Missão: ${t.req}`}
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="title-action-btn ${isActive ? 'is-equipped' : ''}" ${!isUnlocked ? 'disabled' : ''}>
+                    ${isActive ? '<i class="fa-solid fa-check"></i> Equipado' : (isUnlocked ? 'Equipar' : '<i class="fa-solid fa-lock"></i> Bloqueado')}
+                </button>
             </div>
-            <p style="margin: 3px 0 0 0; font-size: 11px; text-align: right; color: #cbd5e1; font-weight: bold;">${t.isSecret && isUnlocked ? '1 / 1' : currentVal + ' / ' + t.max}</p>
+            <div class="title-progress-wrap">
+                <div class="title-progress-meta">
+                    <span>Progresso</span>
+                    <span>${t.isSecret && isUnlocked ? '1 / 1' : `${currentVal} / ${t.max}`} (${Math.round(percent)}%)</span>
+                </div>
+                <div class="title-progress-track">
+                    <div class="title-progress-fill" style="width: ${percent}%; background: ${barGradient};"></div>
+                </div>
+            </div>
         `;
 
-        div.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h4 style="margin:0; font-size: 14px; color: ${isActive ? '#fff' : (isUnlocked ? '#facc15' : '#94a3b8')};">${t.name}</h4>
-                ${isActive ? '<span style="background: rgba(16, 185, 129, 0.3); color:#fff; padding: 2px 6px; border-radius: 4px; font-size: 10px;">Equipado</span>' : ''}
-                ${!isUnlocked ? `<span style="font-size: 10px; color:#ef4444;"><i class="fa-solid fa-lock"></i> Bloqueado</span>` : ''}
-            </div>
-            <p style="margin:3px 0 0 0; font-size: 11px; color: #cbd5e1;">Efeito: ${t.desc}</p>
-            ${!isUnlocked ? `<p style="margin:3px 0 0 0; font-size: 10px; color: #ef4444;">Missão: ${t.req}</p>` : ''}
-            ${progressHTML}
-        `;
-        
-        if (isUnlocked) { div.onclick = () => { currentTitle = t.id; syncDataToCloud(); renderTitles(); }; }
-        grid.appendChild(div);
+        if (isUnlocked) {
+            card.onclick = () => {
+                currentTitle = t.id;
+                syncDataToCloud();
+                renderTitles();
+            };
+        }
+        grid.appendChild(card);
     });
 }
 
@@ -339,6 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadLeaderboard(); renderInventory(); updateCoinsDisplay(); 
     const userAgent = navigator.userAgent || navigator.vendor || window.opera;
     const isMobileDevice = /android|ipad|playbook|silk|iphone|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase()) || (window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+    if (isMobileDevice) document.body.classList.add('is-mobile-device');
     selectDevice(isMobileDevice ? 'mobile' : 'desktop');
 });
 
@@ -560,8 +620,11 @@ function confirmEquip(player) {
 
 function initGachaPreview() {
     const track = document.getElementById('gachaTrack');
-    if (!track || track.children.length > 0) return;
-    const previewList = [...allSkins].sort(() => Math.random() - 0.5).slice(0, 12);
+    if (!track) return;
+    track.innerHTML = '';
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    const previewList = [...allSkins, ...allSkins].sort(() => Math.random() - 0.5).slice(0, 14);
     previewList.forEach(skin => {
         track.appendChild(createGachaCard(skin));
     });
@@ -678,8 +741,12 @@ function spawnWave(wave) {
         }
     } else {
         for (let i = 0; i < eCount; i++) {
-            let type = Math.random() > 0.5 ? 'chaser' : 'shooter';
-            enemies.push({ x: Math.random() * (canvas.width - 100) + 50, y: Math.random() * (canvas.height/2 - 50) + 50, vx: 0, vy: 0, type: type, hp: 3, radius: 18, lastShot: 0 });
+            let type = (wave === 1 && i === 0) ? 'chaser' : (Math.random() > 0.5 ? 'chaser' : 'shooter');
+            let marginX = Math.max(60, canvas.width * 0.15);
+            let maxTopY = Math.max(80, canvas.height * 0.35);
+            let ex = marginX + ((i + 0.5) / eCount) * Math.max(40, canvas.width - marginX * 2);
+            let ey = Math.min(maxTopY, 65 + i * 24);
+            enemies.push({ x: ex, y: ey, vx: 0, vy: 0, type: type, hp: 3, radius: isMobile ? 15 : 18, lastShot: 0 });
         }
     }
 }
@@ -746,8 +813,22 @@ function toggleTurbo() {
 
 function selectDevice(type) {
     const mpBtn = document.getElementById("multiplayerBtn"), arenaBtn = document.getElementById("arenaBtn");
-    if (type === 'mobile') { isMobile = true; size = 14; baseSpeed = 2.0; curSpeed = baseSpeed; if (mpBtn) mpBtn.style.display = "none"; if (arenaBtn) arenaBtn.style.display = "none"; changeLeaderboardView('mobile');
-    } else { isMobile = false; size = 26; baseSpeed = 3.5; curSpeed = baseSpeed; if (mpBtn) mpBtn.style.display = "flex"; if (arenaBtn) arenaBtn.style.display = "flex"; changeLeaderboardView('desktop'); }
+    const grid2 = document.querySelector(".modes-grid-2");
+    if (type === 'mobile') {
+        isMobile = true; size = 14; baseSpeed = 2.0; curSpeed = baseSpeed;
+        document.body.classList.add('is-mobile-device');
+        if (mpBtn) mpBtn.style.display = "none";
+        if (arenaBtn) arenaBtn.style.display = "none";
+        if (grid2) grid2.style.display = "none";
+        changeLeaderboardView('mobile');
+    } else {
+        isMobile = false; size = 26; baseSpeed = 3.5; curSpeed = baseSpeed;
+        document.body.classList.remove('is-mobile-device');
+        if (mpBtn) mpBtn.style.display = "flex";
+        if (arenaBtn) arenaBtn.style.display = "flex";
+        if (grid2) grid2.style.display = "grid";
+        changeLeaderboardView('desktop');
+    }
 }
 
 function handleInput(keyCode) {
@@ -788,6 +869,10 @@ function iniciarJogoCompleto(mode) {
     if ((skinData1 && skinData1.isSecret) || (skinData2 && skinData2.isSecret)) {
         if (mode === 'multiplayer' || mode === 'arena') { showCustomAlert("As skins secretas não podem ser usadas na Arena ou Multiplayer. Equipando skin Clássica.", false); if (skinData1 && skinData1.isSecret) { pendingEquipSkin = 'classic'; confirmEquip('1'); } if (skinData2 && skinData2.isSecret) { pendingEquipSkin = 'classic'; confirmEquip('2'); } }
     }
+    if (isMobile && (mode === 'multiplayer' || mode === 'arena')) {
+        showCustomAlert("📱 Modos Multiplayer e Arena estão disponíveis apenas no PC!", false);
+        return;
+    }
     gameMode = mode; let pNameInput = document.getElementById("playerNameInput");
     if(pNameInput && !authUser) { localStorage.setItem("snakePlayerName", pNameInput.value.trim() !== "" ? pNameInput.value.trim() : "Anônimo"); }
     const musicContainer = document.getElementById('gameMusicContainer'), musicBtn = document.getElementById('musicToggleBtn');
@@ -811,8 +896,12 @@ function iniciarJogoCompleto(mode) {
     document.getElementById('backToMenuBtn').style.display = 'flex'; document.getElementById("hudOverlay").style.display = "flex"; document.getElementById("arenaContainer").style.display = "flex";
     resize(); startScreen.style.opacity = 0; setTimeout(() => { startScreen.style.display = "none"; }, 500);
     if (isMobile) mobileControls.style.display = "flex";
+    const bossMobCtrl = document.getElementById("bossActionControls");
+    if (bossMobCtrl) {
+        bossMobCtrl.style.display = (isMobile && mode === 'boss') ? "flex" : "none";
+    }
     setTimeout(() => {
-        if (mode === 'boss') showCustomAlert("🎯 O = Atirar  •  P = ULTIMATE", true);
+        if (mode === 'boss') showCustomAlert(isMobile ? "🎯 Use os botões TIRO e ULT na tela!" : "🎯 O = Atirar  •  P = ULTIMATE", true);
         else if (mode === 'infinite' && !isMobile) showCustomAlert("⚡ T = TURBO (custa 100 pts)", true);
         else if ((mode === 'multiplayer' || mode === 'arena') && !isMobile) showCustomAlert("🎮 P1: Setas/WASD  •  P2: I J K L", true);
     }, 800);
@@ -1436,7 +1525,11 @@ function drawScene() {
         if (ultCharge > 0) {
             let fillWidth = (ultCharge / 100) * ultBarWidth;
             let grad = ctx.createLinearGradient(ultBarX, 0, ultBarX + ultBarWidth, 0);
-            if (ultCharge >= 100) {
+            const mobUltBtn = document.getElementById("mobUltBtn");
+        if (mobUltBtn) {
+            mobUltBtn.classList.toggle("ult-ready", ultCharge >= 100);
+        }
+        if (ultCharge >= 100) {
                 grad.addColorStop(0, "#c084fc");
                 grad.addColorStop(1, "#7e22ce");
                 ctx.shadowColor = "#a855f7";
@@ -1531,6 +1624,8 @@ function restartGame(goToMenu = false) {
         const group = document.querySelector('.info-pills-row'); 
         if (group && musicToggleBtn.parentNode !== group) { group.appendChild(musicToggleBtn); }
         
+        const bossMobCtrl = document.getElementById("bossActionControls");
+        if (bossMobCtrl) bossMobCtrl.style.display = "none";
         document.getElementById("hudOverlay").style.display = "none"; document.getElementById("arenaContainer").style.display = "none";
         startScreen.style.display = "flex"; startScreen.style.opacity = 1; startMsg.style.display = "block"; mobileControls.style.display = "none"; loadLeaderboard(); 
     } else { iniciarJogoCompleto(gameMode); }

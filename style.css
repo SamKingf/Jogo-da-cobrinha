@@ -150,7 +150,7 @@ canvas { display: block; background: #050911; transition: filter 0.5s; border: 3
 .update-marquee span { display: inline-block; white-space: nowrap; animation: marqueeText 16s linear infinite; }
 @keyframes marqueeText { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
 
-.patch-notes-modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 17, 29, 0.85); backdrop-filter: blur(10px); z-index: 10001; justify-content: center; align-items: center; }
+.patch-notes-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(12, 17, 29, 0.88); backdrop-filter: blur(10px); z-index: 10020; justify-content: center; align-items: center; }
 .patch-notes-content { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 20px; padding: 30px; max-width: 500px; width: 90%; color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
 .patch-notes-content h2 { font-size: 22px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
 .patch-version { background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
@@ -341,6 +341,9 @@ canvas { display: block; background: #050911; transition: filter 0.5s; border: 3
     align-items: center;
     gap: 10px;
     padding: 0 8px;
+    position: relative;
+    z-index: 2;
+    min-width: max-content;
 }
 
 .gacha-item-box {
@@ -464,4 +467,779 @@ canvas { display: block; background: #050911; transition: filter 0.5s; border: 3
     .hud-card i { font-size: 16px; }
     .hud-value { font-size: 14px; }
     #mobileControls { right: 50% !important; left: auto !important; transform: translateX(50%); bottom: 20px; }
+}
+
+/* ========================================== */
+/* ABA DE TÍTULOS & MAESTRIA (REDESIGN)       */
+/* ========================================== */
+.titles-modal-box {
+    max-width: 560px;
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    box-shadow: 0 14px 45px rgba(88, 28, 135, 0.35);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(6, 10, 22, 0.99));
+}
+
+.titles-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+}
+
+.titles-modal-header h2 {
+    margin: 0 0 4px 0;
+    font-size: 22px;
+}
+
+.titles-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.titles-equipped-pill {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(126, 34, 206, 0.1));
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.titles-grid-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 54vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.title-card-modern {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.92));
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    padding: 13px 15px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.title-card-modern.unlocked:hover {
+    transform: translateY(-2px);
+    border-color: rgba(192, 132, 252, 0.6);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.title-card-modern.equipped {
+    border-color: #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.95));
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+}
+
+.title-card-modern.locked {
+    opacity: 0.68;
+    background: rgba(10, 15, 28, 0.85);
+}
+
+.title-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.title-card-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.title-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    background: rgba(168, 85, 247, 0.15);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    color: #d8b4fe;
+}
+
+.title-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.title-name-text {
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.title-effect-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.title-desc-text {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+}
+
+.title-action-btn {
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    background: rgba(51, 65, 85, 0.8);
+    color: #f8fafc;
+    white-space: nowrap;
+}
+
+.title-action-btn:hover:not(:disabled) {
+    filter: brightness(1.18);
+    transform: translateY(-1px);
+}
+
+.title-action-btn.is-equipped {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #6ee7b7;
+    color: #04130e;
+}
+
+.title-action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: rgba(30, 41, 59, 0.6);
+    color: #94a3b8;
+}
+
+.title-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.title-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.title-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.title-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+
+
+
+
+
+/* ========================================== */
+/* LAYOUT COMPACTO EM TELA ÚNICA V7 (CELULAR) */
+/* ========================================== */
+body.is-mobile-device,
+body.is-mobile-device #startScreen {
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+}
+
+body.is-mobile-device #startScreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 34px 14px 12px;
+}
+
+body.is-mobile-device .top-nav {
+    position: static;
+    width: 100%;
+    max-width: 1100px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+body.is-mobile-device .nav-left,
+body.is-mobile-device .nav-right {
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+body.is-mobile-device .nav-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 8px;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+body.is-mobile-device .menu-wrapper {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 82px);
+    margin-top: 0;
+    gap: 12px;
+    flex-direction: row;
+    align-items: stretch;
+    overflow: hidden;
+    padding-bottom: 0;
+}
+
+body.is-mobile-device .start-container {
+    flex: 1.55;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+body.is-mobile-device .title-header {
+    margin-bottom: 4px;
+}
+
+body.is-mobile-device .title-header h2 {
+    font-size: 18px;
+    letter-spacing: 1.5px;
+}
+
+body.is-mobile-device .start-subtitle {
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+/* Banner completo sem corte na foto da cobra + rodapé/botões sem corte */
+body.is-mobile-device .banner-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    margin: 4px auto 6px;
+    flex: 1;
+    min-height: 76px;
+    max-height: 124px;
+    background: radial-gradient(circle at center, #081c19 0%, #030712 100%);
+    border-radius: 10px;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    padding: 3px;
+    overflow: hidden;
+}
+
+body.is-mobile-device .start-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    border-radius: 8px;
+    border: none;
+    box-shadow: none;
+}
+
+body.is-mobile-device .info-pills-row {
+    gap: 8px;
+    margin: 8px auto 8px;
+    max-width: 520px;
+    flex-direction: row !important;
+}
+
+body.is-mobile-device .info-pill {
+    padding: 6px 10px;
+    gap: 8px;
+    border-radius: 9px;
+}
+
+body.is-mobile-device .pill-icon {
+    font-size: 14px;
+}
+
+body.is-mobile-device #playerNameInput {
+    width: 90px;
+    font-size: 12px;
+}
+
+body.is-mobile-device .pill-title {
+    font-size: 11px;
+}
+
+body.is-mobile-device .pill-sub {
+    font-size: 9.5px;
+}
+
+/* Todos os modos visíveis e compactos em 2 linhas (3 em cima, 2 embaixo) */
+body.is-mobile-device .modes-wrapper {
+    gap: 6px;
+    max-width: 680px;
+}
+
+body.is-mobile-device .modes-grid-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+}
+
+body.is-mobile-device .modes-grid-2 {
+    display: none !important;
+}
+
+body.is-mobile-device .game-btn {
+    min-height: 40px;
+    height: 44px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    gap: 8px;
+}
+
+body.is-mobile-device .btn-icon {
+    font-size: 15px;
+}
+
+body.is-mobile-device .btn-main-text {
+    font-size: 10.5px;
+    line-height: 1.1;
+}
+
+body.is-mobile-device .btn-sub-text {
+    font-size: 8.5px;
+    margin-top: 1px;
+}
+
+/* Placar lateral compacto */
+body.is-mobile-device .leaderboard-container {
+    flex: 0.85;
+    min-width: 220px;
+    max-width: 340px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+body.is-mobile-device .leaderboard-container h2 {
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+body.is-mobile-device .leaderboard-tabs {
+    gap: 5px;
+    margin-bottom: 6px;
+}
+
+body.is-mobile-device .lb-tab-btn {
+    padding: 4px 9px;
+    font-size: 10px;
+}
+
+body.is-mobile-device .leaderboard-list {
+    max-height: none;
+    flex: 1;
+    overflow-y: auto;
+}
+
+body.is-mobile-device .leaderboard-list li {
+    padding: 6px 8px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    border-radius: 7px;
+}
+
+body.is-mobile-device .lb-rank {
+    width: 24px;
+    font-size: 12px;
+}
+
+body.is-mobile-device .lb-name {
+    padding-left: 6px;
+    max-width: 110px;
+}
+
+body.is-mobile-device .bottom-footer {
+    position: static;
+    width: 100%;
+    max-width: 1100px;
+    flex-direction: row !important;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    margin-top: 4px;
+    bottom: auto;
+}
+
+body.is-mobile-device .footer-controls {
+    display: none;
+}
+
+/* Telas mais estreitas (retrato < 680px): tudo em uma única tela sem rolagem */
+@media (max-width: 680px) {
+    body.is-mobile-device #startScreen {
+        padding: 34px 8px 6px;
+    }
+    body.is-mobile-device .top-nav {
+        gap: 4px;
+        margin-bottom: 4px;
+    }
+    body.is-mobile-device .nav-btn {
+        padding: 4px 7px;
+        font-size: 9.5px;
+    }
+    body.is-mobile-device .menu-wrapper {
+        flex-direction: column;
+        gap: 6px;
+        max-height: calc(100dvh - 76px);
+    }
+    body.is-mobile-device .start-container {
+        flex: 1.3;
+        width: 100%;
+        max-width: 100%;
+        padding: 7px 9px;
+    }
+    body.is-mobile-device .banner-wrapper {
+        display: flex;
+        min-height: 72px;
+        max-height: 112px;
+        margin: 4px auto 6px;
+        padding: 3px;
+    }
+    body.is-mobile-device .info-pills-row {
+        margin-top: 6px;
+        margin-bottom: 6px;
+        gap: 6px;
+    }
+    body.is-mobile-device .info-pill {
+        padding: 4px 8px;
+    }
+    body.is-mobile-device .game-btn {
+        height: 38px;
+        min-height: 38px;
+        padding: 4px 7px;
+        gap: 5px;
+    }
+    body.is-mobile-device .btn-icon {
+        font-size: 13px;
+    }
+    body.is-mobile-device .btn-main-text {
+        font-size: 9.5px;
+    }
+    body.is-mobile-device .btn-sub-text {
+        font-size: 8px;
+    }
+    body.is-mobile-device .leaderboard-container {
+        flex: 0.7;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 7px 9px;
+    }
+    body.is-mobile-device .leaderboard-container h2 {
+        font-size: 11.5px;
+        margin-bottom: 4px;
+    }
+    body.is-mobile-device .leaderboard-tabs {
+        margin-bottom: 4px;
+    }
+    body.is-mobile-device .leaderboard-list li {
+        padding: 4px 7px;
+        margin-bottom: 3px;
+        font-size: 10px;
+    }
+}
+
+/* HUD e Arena compactos na partida em celular */
+body.is-mobile-device .hud-overlay {
+    height: auto;
+    min-height: 48px;
+    padding: 4px 8px;
+}
+
+body.is-mobile-device .hud-header {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+body.is-mobile-device .hud-title-container {
+    position: static;
+    transform: none;
+    order: -1;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+body.is-mobile-device #hudTitle,
+body.is-mobile-device h1 {
+    font-size: 12px;
+    letter-spacing: 1.2px;
+}
+
+body.is-mobile-device .hud-card,
+body.is-mobile-device #gameMusicContainer .info-pill {
+    padding: 4px 7px;
+    border-radius: 7px;
+    gap: 4px;
+}
+
+body.is-mobile-device .hud-card i,
+body.is-mobile-device #gameMusicContainer .pill-icon {
+    font-size: 11px;
+}
+
+body.is-mobile-device .hud-value,
+body.is-mobile-device #gameMusicContainer .pill-sub {
+    font-size: 11px;
+    min-width: 26px;
+}
+
+body.is-mobile-device #arenaContainer {
+    top: 66px;
+    height: calc(100dvh - 182px);
+    padding: 4px;
+}
+
+body.is-mobile-device #startMsg {
+    bottom: 116px;
+    font-size: 10px;
+    width: 92%;
+}
+
+body.is-mobile-device #mobileControls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    gap: 18px;
+    z-index: 10000;
+}
+
+body.is-mobile-device .mob-dpad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+body.is-mobile-device .mob-row {
+    gap: 8px;
+}
+
+body.is-mobile-device .mob-btn {
+    width: 48px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    font-size: 15px;
+}
+
+body.is-mobile-device .boss-action-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+body.is-mobile-device .mob-action-btn {
+    height: 64px;
+    min-width: 62px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+body.is-mobile-device .mob-action-btn i {
+    font-size: 16px;
+}
+
+body.is-mobile-device .mob-shoot-btn {
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.35), rgba(194, 65, 12, 0.25));
+    border-color: rgba(251, 146, 60, 0.7);
+    color: #fdba74;
+}
+
+body.is-mobile-device .mob-ult-btn {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(109, 40, 217, 0.2));
+    border-color: rgba(192, 132, 252, 0.5);
+    color: #e9d5ff;
+}
+
+body.is-mobile-device .mob-ult-btn.ult-ready {
+    background: linear-gradient(135deg, #a855f7, #7e22ce);
+    border-color: #f3e8ff;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.8);
+}
+
+/* Adaptação de Modais (Patch Notes, Loja Gacha, Inventário, Títulos) no Celular */
+body.is-mobile-device .patch-notes-modal {
+    padding: 12px;
+    overflow-y: auto;
+}
+
+body.is-mobile-device .patch-notes-content {
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 16px 14px !important;
+    border-radius: 14px;
+    width: 96% !important;
+    max-width: 440px !important;
+    display: flex;
+    flex-direction: column;
+}
+
+body.is-mobile-device #patchNotesModal .patch-notes-content > div {
+    overflow-y: auto;
+    max-height: 52dvh;
+    padding: 12px !important;
+}
+
+body.is-mobile-device #patchNotesModal h2 {
+    font-size: 17px !important;
+    margin-bottom: 10px !important;
+}
+
+body.is-mobile-device #patchNotesModal li {
+    font-size: 11.5px !important;
+    line-height: 1.45 !important;
+}
+
+body.is-mobile-device #storeModal .patch-notes-content > div:first-child {
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+}
+
+body.is-mobile-device #storeModal h2 {
+    font-size: 17px !important;
+}
+
+body.is-mobile-device #storeModal .coins-display-new {
+    padding: 5px 11px;
+    font-size: 12px;
+}
+
+body.is-mobile-device #storeModal .patch-notes-content > div:nth-child(2) {
+    padding: 12px 10px !important;
+    margin-bottom: 10px !important;
+}
+
+body.is-mobile-device #storeModal h3 {
+    font-size: 13px !important;
+    margin-bottom: 10px !important;
+}
+
+body.is-mobile-device #storeModal .gacha-window {
+    height: 104px;
+}
+
+body.is-mobile-device #storeModal .gacha-item-box {
+    width: 84px;
+    height: 90px;
+    padding: 5px 4px;
+}
+
+body.is-mobile-device #storeModal .gacha-item-icon {
+    width: 36px;
+    height: 36px;
+}
+
+body.is-mobile-device #storeModal .gacha-item-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+body.is-mobile-device #storeModal .gacha-roll-btn {
+    margin-top: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+body.is-mobile-device #storeModal .gacha-odds-bar {
+    margin-top: 8px;
+    gap: 4px;
+}
+
+body.is-mobile-device #storeModal .odd-pill {
+    font-size: 9px;
+    padding: 2px 6px;
+}
+
+body.is-mobile-device #storeModal .promo-code-container {
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+    gap: 6px !important;
+}
+
+body.is-mobile-device #storeModal .promo-input {
+    padding: 8px 10px;
+    font-size: 11.5px;
+}
+
+body.is-mobile-device #storeModal .promo-btn {
+    padding: 8px 12px;
+    font-size: 11.5px;
+}
+
+body.is-mobile-device .patch-notes-content .gov-btn {
+    padding: 10px 14px !important;
+    font-size: 12px !important;
+    margin-top: 8px !important;
+    flex-shrink: 0;
 }
